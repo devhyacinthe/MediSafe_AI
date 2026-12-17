@@ -9,3 +9,24 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: pytest -q
+
+  # Après chaque fusion sur main : base.json validé -> MongoDB Atlas (docs/base_atlas.md).
+  publier-base:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: publier-base
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: Publier la base
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI_PUBLICATION }}
+        run: |
+          if [ -z "$MONGODB_URI" ]; then
+            echo "::warning::Secret MONGODB_URI_PUBLICATION absent : base non publiée."
+            exit 0
+          fi
+          python -m app.atlas publier

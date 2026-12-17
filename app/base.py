@@ -2,11 +2,16 @@
 
 Le contenu est dans app/donnees/base.json, au format défini par app/donnees/schema_base.json
 et app/contrats.py. Enrichir la base = modifier le JSON : aucun code à changer.
+Si MONGODB_URI est renseigné, Base() lit la copie publiée sur Atlas (app/atlas.py).
 """
 import json
+import logging
 from datetime import date
 from pathlib import Path
 
+from pymongo.errors import PyMongoError
+
+from app import atlas
 from app.contrats import PREFIXE_CLASSE
 from app.validation import valider
 
@@ -17,12 +22,24 @@ class BaseInvalide(ValueError):
     pass
 
 
+def charger(chemin=None):
+    """Renvoie (contenu, origine). Un chemin explicite (tests) n'utilise jamais Atlas."""
+    if chemin is None and (uri := atlas.adresse()):
+        try:
+            return atlas.lire(uri), "Atlas"
+        except PyMongoError as e:      # Atlas injoignable : repli sur le fichier du dépôt
+            logging.warning("Atlas indisponible, lecture de base.json. %s", atlas.motif(e))
+    chemin = Path(chemin or FICHIER)
+    return json.loads(chemin.read_text(encoding="utf-8")), str(chemin)
+
+
 class Base:
-    def __init__(self, chemin=FICHIER):
-        d = json.loads(Path(chemin).read_text(encoding="utf-8"))
+    def __init__(self, chemin=None):
+        d, origine = charger(chemin)
         if erreurs := valider(d):
-            raise BaseInvalide(f"{chemin} : " + " ; ".join(erreurs[:5]))
+            raise BaseInvalide(f"{origine} : " + " ; ".join(erreurs[:5]))
         self.version = d["meta"]["version"]
+        logging.info("Base %s chargée depuis %s", self.version, origine)
         self.date = date.fromisoformat(d["meta"]["date_mise_a_jour"])
         self.sources = d["sources"]
         self.substances = {s["dci"]: s for s in d["substances"]}

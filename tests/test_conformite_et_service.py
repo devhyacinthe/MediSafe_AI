@@ -1,16 +1,34 @@
 import pytest
 
-from app import conformite
-from app.moteur import analyser
+from app import conformite, moteur
 from app.service import reponse
+
+# Retirer @a_faire des tests une fois la fonction développée.
+a_faire = pytest.mark.xfail(reason="lot D : à développer")
+
+# Rapport d'exemple (dossier, 4.4.2) : ces tests ne dépendent pas du lot C.
+RAPPORT = {
+    "produit": {"id": "P003", "nom": "Ibuprofène 400 mg"}, "niveau": "DECONSEILLEE",
+    "alertes": [{"regle": "R001", "type": "INTERACTION", "gravite": "DECONSEILLEE",
+                 "titre": "Ibuprofène 400 mg + Coumadine 5 mg",
+                 "explication": "Risque de saignement augmenté.",
+                 "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
+                 "source": "ANSM, Thésaurus des interactions médicamenteuses"}],
+    "questions": [], "version_base": "test-1", "base_a_jour": True}
+
+
+@pytest.fixture(autouse=True)
+def moteur_fige(monkeypatch):
+    monkeypatch.setattr(moteur, "analyser", lambda *a, **k: RAPPORT)
 
 
 @pytest.mark.parametrize("texte", ["Vous pouvez le prendre sans danger.",
                                    "Arrêtez votre traitement.", "Prenez plutôt du Doliprane."])
-def test_reponses_interdites_bloquees(base, patient, texte):
-    assert conformite.controler(texte, analyser(patient, base.produits["P003"], base))
+def test_reponses_interdites_bloquees(texte):
+    assert conformite.controler(texte, RAPPORT)
 
 
+@a_faire
 def test_demande_de_prescription_detectee():
     assert conformite.est_demande_interdite("Que dois-je prendre contre la fièvre ?")
 
@@ -26,6 +44,7 @@ def test_llm_non_conforme_remplace(base, patient):
     assert "sans danger" not in texte and "Association déconseillée" in texte
 
 
+@a_faire
 def test_llm_conforme_garde(base, patient):
     ok = "Ce mélange augmente le risque de saignement. Demandez l'avis d'un pharmacien."
     assert reponse(patient, base.produits["P003"], base, reformuler=lambda r: ok).startswith(ok)

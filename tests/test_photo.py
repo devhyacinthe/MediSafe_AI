@@ -1,6 +1,10 @@
 import httpx
+import pytest
 
 from app import photo
+
+# Retirer @a_faire des tests une fois la fonction développée.
+a_faire = pytest.mark.xfail(reason="lot B : à développer")
 
 
 def test_sans_modele_configure(monkeypatch):
@@ -8,6 +12,7 @@ def test_sans_modele_configure(monkeypatch):
     assert photo.lire_nom(b"\xff\xd8...") is None
 
 
+@a_faire
 def test_lecture_puis_identification(monkeypatch, base):
     from app.identification import identifier
 

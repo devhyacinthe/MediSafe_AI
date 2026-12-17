@@ -1,31 +1,24 @@
-"""Filtre de conformité : contrôle toute réponse du LLM avant envoi.
+"""Filtre de conformité (lot D) : contrôle toute réponse du LLM avant envoi (RM-11).
 
-Une seule violation suffit pour écarter la réponse et envoyer le message préétabli.
+À DÉVELOPPER (dossier, 5.5). Vérifier : pytest tests/test_conformite_et_service.py --runxfail
 """
-import re
-
-INTERDIT = {
-    "autorisation": r"vous pouvez (le |la )?prendre|sans (aucun )?(danger|risque)|"
-                    r"aucun risque|pas de risque",
-    "modification": r"\b(arr[eê]tez|cessez|diminuez|augmentez) (votre|le|la|ce)\b",
-    "prescription": r"(?<!ne )\bprenez\b(?! pas)|je vous (conseille|recommande) de prendre|"
-                    r"\bposologie\b",
-    "alternative": r"\b(remplacez|à la place|plutôt)\b",
-    "diagnostic": r"\bvous (avez|souffrez d)",
-}
-DEMANDE_INTERDITE = re.compile(
-    r"que (dois|peux)[- ]je prendre|quoi prendre|quelle dose|combien de comprim|"
-    r"par quoi (le )?remplacer|à la place de|quelle maladie|diagnostic", re.I)
 
 
 def est_demande_interdite(message):
-    return bool(DEMANDE_INTERDITE.search(message))
+    """Vrai si l'utilisateur demande une prescription, une dose, une alternative ou un
+    diagnostic (« que dois-je prendre », « quelle dose »...).
+
+    À DÉVELOPPER : pour l'instant, rien n'est détecté.
+    """
+    return False
 
 
 def controler(texte, rapport):
-    """Liste des violations (vide si le texte est conforme)."""
-    violations = [nom for nom, motif in INTERDIT.items() if re.search(motif, texte, re.I)]
-    grave = rapport["niveau"] in ("CONTRE_INDICATION", "DECONSEILLEE")
-    if grave and not re.search(r"médecin|pharmacien", texte, re.I):
-        violations.append("orientation_absente")
-    return violations
+    """Liste des violations du texte (vide si le texte est conforme).
+
+    À DÉVELOPPER : signaler toute autorisation, arrêt de traitement, prescription,
+    alternative ou diagnostic, et l'absence d'orientation vers un médecin ou un pharmacien
+    pour une alerte rouge ou orange.
+    Par sécurité, la version minimale rejette tout : le message préétabli est envoyé.
+    """
+    return ["filtre_non_developpe"]

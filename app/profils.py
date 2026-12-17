@@ -1,11 +1,14 @@
-"""Profils des utilisateurs, enregistrés dans un fichier JSON local.
+"""Profils des utilisateurs (lot E).
 
-L'identifiant Telegram n'est jamais stocké : on garde un pseudonyme (HMAC).
-Prototype : données de test uniquement (pas de données réelles avant l'accord IPDCP).
+Version minimale : le profil vit en mémoire et disparaît à l'arrêt du bot.
+
+À DÉVELOPPER (dossier, 4.3 et 5.6) : enregistrer les profils dans le fichier JSON reçu par
+Profils(fichier), les modifier et les supprimer, et reconnaître les allergies.
+L'identifiant Telegram n'est jamais stocké, seulement son pseudonyme.
+Vérifier : pytest tests/test_profils.py tests/test_allergies.py --runxfail
 """
 import hashlib
 import hmac
-import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,27 +21,32 @@ def pseudonyme(telegram_id):
     return hmac.new(cle, str(telegram_id).encode(), hashlib.sha256).hexdigest()[:20]
 
 
+def reconnaitre_allergie(texte, base):
+    """Liste des clés de la base (dci ou classe) désignées par le texte ; vide si inconnu.
+
+    À DÉVELOPPER : accepter accents, majuscules, singulier ou pluriel, et le nom d'un
+    produit. Attention : le moteur compare des clés exactes, donc « pénicillines »
+    enregistré avec son accent ne déclencherait AUCUNE alerte.
+    """
+    raise NotImplementedError("lot E")
+
+
 class Profils:
     def __init__(self, fichier=FICHIER):
         self.fichier = Path(fichier)
-        self.donnees = json.loads(self.fichier.read_text()) if self.fichier.exists() else {}
-
-    def _sauver(self):
-        self.fichier.write_text(json.dumps(self.donnees, ensure_ascii=False, indent=1))
+        self.donnees = {}
 
     def creer(self, pid):
         """Appelé uniquement après l'acceptation du consentement."""
         self.donnees[pid] = {"consentement_le": datetime.now(timezone.utc).isoformat(),
                              "traitements": [], "allergies": [], "conditions": {}}
-        self._sauver()
 
     def lire(self, pid):
+        """Renvoie le profil, ou None sans consentement."""
         return self.donnees.get(pid)
 
     def modifier(self, pid, champ, valeur):
-        self.donnees[pid][champ] = valeur
-        self._sauver()
+        raise NotImplementedError("lot E")
 
     def supprimer(self, pid):
-        self.donnees.pop(pid, None)
-        self._sauver()
+        raise NotImplementedError("lot E")

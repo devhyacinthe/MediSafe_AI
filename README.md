@@ -14,7 +14,7 @@ utilisable : il envoie un message préétabli construit à partir du rapport du 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                      # 35 tests doivent passer
+pytest                      # aucun échec ; « xfailed » = reste à développer
 python -m app.validation    # vérifie que la base respecte le format
 cp .env.example .env        # renseigner TELEGRAM_BOT_TOKEN (créé avec @BotFather)
 python -m app.bot
@@ -29,6 +29,7 @@ python -m app.bot
 | `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
 | `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
 | `app/base.py` | A | lecture de la base, règles validées uniquement |
+| `app/atlas.py` | F | publication de `base.json` sur MongoDB Atlas ; mode d'emploi : [docs/base_atlas.md](docs/base_atlas.md) |
 | `app/identification.py`, `app/photo.py` | B | produit à partir du texte ou d'une photo |
 | `app/moteur.py` | C | **moteur de règles** : profil + produit → rapport |
 | `app/llm.py`, `app/conformite.py`, `app/messages.py` | D | reformulation, filtre, textes préétablis |
@@ -38,6 +39,27 @@ python -m app.bot
 
 Chaque lot code et teste contre les formats de `app/contrats.py` et le jeu figé
 `tests/donnees_test.json` : on peut avancer sans attendre les autres.
+
+## Développer son lot
+
+Les fichiers des lots B à E sont des **versions minimales** : le bot démarre, mais le moteur
+répond toujours « information insuffisante ». En tête de chaque fichier, la partie
+« À DÉVELOPPER » dit ce qui est attendu.
+
+1. Garder le nom, les paramètres et le type de retour des fonctions : les autres lots les
+   utilisent.
+2. Voir ce qui manque : `pytest tests/test_moteur.py --runxfail` (avec les tests de son lot).
+3. Une fois la fonction écrite, retirer `@a_faire` au-dessus de ses tests.
+
+`pytest -rx --tb=no` donne l'avancement de tous les lots : la liste des tests encore en attente.
+
+| Lot | À développer | Tests |
+|---|---|---|
+| A | `app/donnees/base.json` (données seulement) | `python -m app.validation` |
+| B | `identification.py`, `photo.py` | `test_identification.py`, `test_photo.py` |
+| C | `moteur.py` | `test_moteur.py` |
+| D | `llm.py`, `conformite.py` | `test_conformite_et_service.py` |
+| E | `bot.py`, `profils.py` | `test_profils.py`, `test_allergies.py` |
 
 ## Format de la base (résumé)
 
