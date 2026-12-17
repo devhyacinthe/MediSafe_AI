@@ -1,0 +1,77 @@
+# MediSafe AI — prototype
+
+Bot Telegram qui vérifie si un médicament, un complément ou une plante présente un
+risque avec les traitements de l'utilisateur.
+**Le moteur de règles décide, le LLM reformule seulement.** Sans LLM, le bot reste
+utilisable : il envoie un message préétabli construit à partir du rapport du moteur.
+
+> ⚠️ Prototype académique. `app/donnees/base.json` ne contient pour l'instant qu'un
+> **petit exemple pédagogique** qui illustre le format ; la vraie base est à constituer
+> (lot A). N'utilisez que des profils de test.
+
+## Démarrer
+
+```bash
+python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+pytest                      # 35 tests doivent passer
+python -m app.validation    # vérifie que la base respecte le format
+cp .env.example .env        # renseigner TELEGRAM_BOT_TOKEN (créé avec @BotFather)
+python -m app.bot
+```
+
+## Fichiers et lots
+
+| Fichier | Lot | Rôle |
+|---|---|---|
+| `app/contrats.py` | commun | **formats d'échange** (base, profil, rapport) et constantes ; modifié seulement d'un commun accord |
+| `app/donnees/schema_base.json` | A | format du fichier de base (JSON Schema ; autocomplétion dans VS Code) |
+| `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
+| `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
+| `app/base.py` | A | lecture de la base, règles validées uniquement |
+| `app/identification.py`, `app/photo.py` | B | produit à partir du texte ou d'une photo |
+| `app/moteur.py` | C | **moteur de règles** : profil + produit → rapport |
+| `app/llm.py`, `app/conformite.py`, `app/messages.py` | D | reformulation, filtre, textes préétablis |
+| `app/profils.py`, `app/bot.py` | E | consentement, profil, bot Telegram |
+| `app/service.py`, `tests/test_contrats.py` | F | enchaînement et tests de contrat |
+| `tests/donnees_test.json` | commun | jeu de test **figé** utilisé par tous les tests |
+
+Chaque lot code et teste contre les formats de `app/contrats.py` et le jeu figé
+`tests/donnees_test.json` : on peut avancer sans attendre les autres.
+
+## Format de la base (résumé)
+
+```json
+{
+  "meta":    {"version": "2027.01.10", "date_mise_a_jour": "2027-01-10"},
+  "sources": {"ANSM": {"libelle": "ANSM, Thésaurus des interactions", "url": "https://…"}},
+  "substances": [{"dci": "ibuprofene", "nom": "Ibuprofène", "classe": "ains",
+                  "type": "MEDICAMENT", "documentee": true}],
+  "produits": [{"id": "P003", "nom": "Ibuprofène 400 mg", "substances": ["ibuprofene"],
+                "synonymes": ["advil", "brufen"], "dosage": "400 mg", "forme": "comprimé"}],
+  "regles": [
+    {"id": "R001", "type": "INTERACTION", "elements": ["warfarine", "classe:ains"],
+     "gravite": "DECONSEILLEE", "explication": "…", "conduite": "…",
+     "source": "ANSM", "statut": "VALIDEE"},
+    {"id": "R002", "type": "CONTRE_INDICATION", "element": "ibuprofene",
+     "condition": "GROSSESSE", "gravite": "CONTRE_INDICATION", "explication": "…",
+     "conduite": "…", "source": "RCP", "statut": "VALIDEE"}
+  ]
+}
+```
+
+Le détail (types, champs obligatoires, sortie du moteur) est au chapitre 4 du dossier
+de conception du prototype.
+
+## Commandes du bot
+
+`/start` (consentement) · `/ajouter <nom>` · `/retirer <nom>` · `/allergie <nom>` ·
+`/situation grossesse|allaitement|reins|enfant oui|non` · `/profil` · `/supprimer` · `/aide` — et tout autre texte lance
+une vérification.
+
+## Règles de travail
+
+1. Chacun travaille dans le ou les fichiers de son lot ; on ne modifie pas le fichier
+   d'un autre lot sans l'en avertir.
+2. `pytest` doit passer avant chaque fusion sur `main`.
+3. Jamais de donnée réelle ni de fichier `.env` dans le dépôt.
