@@ -23,7 +23,10 @@ Une fois la pull request fusionnée, Atlas est mis à jour automatiquement.
 
 ### Modèles à copier
 
-Les valeurs entre `<…>` sont à remplacer à partir de la source consultée.
+Les valeurs entre `<…>` sont à remplacer à partir de la source consultée. La base part
+vide : le premier produit est `P001`, la première règle `R001`. Pour voir des exemples
+complets, ouvrez `tests/donnees_test.json` (jeu fictif réservé aux tests, à ne pas copier
+dans la base).
 
 Substance, dans `"substances"` :
 

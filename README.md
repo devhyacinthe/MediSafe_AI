@@ -5,9 +5,9 @@ risque avec les traitements de l'utilisateur.
 **Le moteur de règles décide, le LLM reformule seulement.** Sans LLM, le bot reste
 utilisable : il envoie un message préétabli construit à partir du rapport du moteur.
 
-> ⚠️ Prototype académique. `app/donnees/base.json` ne contient pour l'instant qu'un
-> **petit exemple pédagogique** qui illustre le format ; la vraie base est à constituer
-> (lot A). N'utilisez que des profils de test.
+> ⚠️ Prototype académique. `app/donnees/base.json` part **vide** : le lot A la remplit
+> à partir de sources officielles. Tant qu'elle est vide, le bot ne reconnaît aucun
+> produit. N'utilisez que des profils de test.
 
 ## Démarrer
 
