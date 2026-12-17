@@ -12,12 +12,12 @@ contenu de `app/donnees/base.json`.
 
 Vous ne modifiez qu'un fichier, `app/donnees/base.json`. Ni code, ni compte Atlas.
 
-1. Créer une branche : `git switch -c base/antipaludiques`
+1. Se placer sur la branche `lot-a-base` et la mettre à jour ([guide Git](guide_git.md), étape 2).
 2. Ajouter les données, **dans cet ordre** (modèles ci-dessous) : source, substance, produit,
    règle. VS Code propose les champs et souligne les erreurs.
 3. Mettre à jour `meta.version` et `meta.date_mise_a_jour`.
 4. Contrôler : `python -m app.validation` doit afficher « conforme ».
-5. Pousser la branche et ouvrir une pull request.
+5. Envoyer et ouvrir une pull request ([guide Git](guide_git.md), étapes 3 et 4).
 
 Une fois la pull request fusionnée, Atlas est mis à jour automatiquement.
 

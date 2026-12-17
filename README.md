@@ -93,6 +93,8 @@ une vérification.
 
 ## Règles de travail
 
+Commandes Git et pull requests : **[docs/guide_git.md](docs/guide_git.md)**.
+
 1. Chacun travaille dans le ou les fichiers de son lot ; on ne modifie pas le fichier
    d'un autre lot sans l'en avertir.
 2. `pytest` doit passer avant chaque fusion sur `main`.
