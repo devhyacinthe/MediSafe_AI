@@ -1,11 +1,16 @@
 # Guide Git de l'équipe
 
 ```
-ma branche  ->  pull request  ->  tests verts  ->  accord du responsable  ->  main
+branche du lot  --pull request-->  develop  --pull request-->  main
+  (chacun)                     (travail commun)            (version stable)
 ```
 
-`main` est la version commune. Personne n'y pousse directement : GitHub le refuse. Chacun
-travaille sur **la branche de son lot**.
+- **La branche de son lot** : chacun y travaille.
+- **`develop`** : le travail validé de tous les lots. Les pull requests des lots vont ici.
+- **`main`** : la version stable, celle de la démonstration. Seul le responsable y fusionne
+  `develop`.
+
+Personne ne pousse directement sur `develop` ni sur `main` : GitHub le refuse.
 
 | Lot | Branche | Fichiers à modifier |
 |---|---|---|
@@ -43,13 +48,13 @@ Sous Linux ou Mac : `source .venv/bin/activate` au lieu de `.venv\Scripts\activa
 ```powershell
 git switch lot-c-moteur
 git pull
-git pull --no-rebase --no-edit origin main
+git pull --no-rebase --no-edit origin develop
 .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 - `git pull` récupère sa propre branche.
-- `git pull … origin main` y ajoute le travail déjà validé des autres.
+- `git pull … origin develop` y ajoute le travail déjà validé des autres.
 
 Si Git refuse à cause de modifications en cours, les enregistrer d'abord (étape 3).
 
@@ -65,13 +70,13 @@ git push
 
 - `git status` montre les fichiers modifiés. N'ajouter que ceux de son lot.
 - Faire de petits commits, avec un message qui dit ce qui change.
-- `git push` n'envoie que sur sa branche : `main` ne change pas.
+- `git push` n'envoie que sur sa branche : `develop` et `main` ne changent pas.
 
 ## 4. Proposer son travail : la pull request
 
 1. Refaire l'étape 2 pour être à jour, lancer `pytest`, puis `git push`.
-2. Sur GitHub : **Pull requests > New pull request**. Choisir `base: main` et
-   `compare: lot-c-moteur`.
+2. Sur GitHub : **Pull requests > New pull request**. Choisir `base: develop`
+   (**pas `main`**) et `compare: lot-c-moteur`.
 3. Remplir le modèle, puis **Create pull request**.
 4. Attendre les tests et la relecture. Si une correction est demandée, refaire l'étape 3 :
    la pull request se met à jour toute seule.
@@ -86,8 +91,9 @@ relire. Après la fusion, continuer sur la même branche en reprenant à l'étap
 | `CONFLICT` après un `git pull` | Ouvrir le fichier dans VS Code, choisir la bonne version, enregistrer, puis `git add <fichier>` et `git commit --no-edit` |
 | Conflit trop compliqué | `git merge --abort` revient à l'état d'avant ; demander de l'aide |
 | Push refusé : `fetch first` ou `non-fast-forward` | `git pull --no-rebase --no-edit`, puis `git push` |
-| Push refusé sur `main` : `GH013` | C'est voulu. Voir la ligne suivante |
-| Commit fait sur `main` par erreur | `git switch lot-c-moteur`, puis `git merge --no-edit main`, puis `git push` |
+| Push refusé sur `develop` ou `main` : `GH013` | C'est voulu. Voir la ligne suivante |
+| Commit fait sur `develop` par erreur | `git switch lot-c-moteur`, puis `git merge --no-edit develop`, puis `git push` (même chose avec `main`) |
+| Pull request ouverte vers `main` par erreur | Sur la page de la pull request : **Edit**, puis choisir `base: develop` |
 | Annuler les modifications non enregistrées d'un fichier | `git restore <fichier>` (elles sont perdues) |
 | `ModuleNotFoundError` | Activer `.venv`, puis `pip install -r requirements.txt` |
 
@@ -100,9 +106,11 @@ relire. Après la fusion, continuer sur la même branche en reprenant à l'étap
    fichier ne suffit pas.
 4. Ne jamais utiliser `git push --force`.
 
-## 7. Pour le responsable de `main`
+## 7. Pour le responsable de `develop` et `main`
 
-Avant d'accepter une pull request (**Files changed**) :
+### Pull request d'un lot vers `develop`
+
+Avant d'accepter (**Files changed**) :
 
 - les tests sont verts ;
 - seuls les fichiers du lot sont modifiés ;
@@ -113,4 +121,20 @@ Avant d'accepter une pull request (**Files changed**) :
 Ensuite : **Review changes > Approve**, puis **Merge pull request** (*Create a merge commit*).
 Ne pas supprimer la branche : le membre continue dessus.
 
-Une fusion sur `main` publie `base.json` sur Atlas. Relancer ensuite le bot.
+### Passer `develop` sur `main`
+
+Quand `develop` est stable (fin d'étape, avant une démonstration) :
+
+1. Essayer le bot depuis `develop` :
+   ```powershell
+   git switch develop
+   git pull
+   pytest
+   python -m app.bot
+   ```
+   Si `MONGODB_URI` est renseigné dans `.env`, le bot lit Atlas, donc la base de `main`. Pour
+   essayer celle de `develop`, mettre un `#` devant cette ligne de `.env`, puis l'enlever après.
+2. Sur GitHub, ouvrir une pull request `base: main`, `compare: develop`.
+3. Quand les tests sont verts, la fusionner. Ne pas supprimer `develop`.
+
+Seule une fusion sur `main` publie `base.json` sur Atlas. Relancer ensuite le bot.
