@@ -1,8 +1,8 @@
 # La base médicamenteuse et MongoDB Atlas
 
 ```
-base.json  ->  pull request relue  ->  fusion sur main  ->  tests  ->  Atlas  ->  bot
- (lot A)         (second membre)                         (automatique)        (au démarrage)
+base.json  ->  pull request relue  ->  develop  ->  main  ->  tests  ->  Atlas  ->  bot
+ (lot A)         (second membre)          (responsable)     (automatique)      (au démarrage)
 ```
 
 On n'écrit **jamais** directement dans Atlas : la prochaine publication remplace tout par le
@@ -19,7 +19,8 @@ Vous ne modifiez qu'un fichier, `app/donnees/base.json`. Ni code, ni compte Atla
 4. Contrôler : `python -m app.validation` doit afficher « conforme ».
 5. Envoyer et ouvrir une pull request ([guide Git](guide_git.md), étapes 3 et 4).
 
-Une fois la pull request fusionnée, Atlas est mis à jour automatiquement.
+La pull request va vers `develop`. Atlas est mis à jour automatiquement plus tard, quand le
+responsable fusionne `develop` sur `main`.
 
 ### Modèles à copier
 
