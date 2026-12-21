@@ -1,13 +1,17 @@
 """Identification d'un produit à partir du texte saisi ou lu sur une photo (lot B).
 
-Version minimale : seuls les noms exacts (nom, synonyme, dci) sont reconnus.
-
-À DÉVELOPPER (dossier, 5.2) : tolérer les fautes de frappe, trier les candidats du plus
-proche au moins proche et écarter ceux qui sont trop éloignés.
-Vérifier : pytest tests/test_identification.py --runxfail
+Le LLM extrait le nom du médicament ; la base reste la seule source des candidats.
 """
+import logging
+import os
 import re
 import unicodedata
+from difflib import SequenceMatcher
+
+from groq import APIError, Groq
+
+MODELE_GROQ = "openai/gpt-oss-120b"
+SEUIL_SIMILARITE = 0.72
 
 
 def normaliser(texte):
@@ -18,10 +22,78 @@ def normaliser(texte):
     return " ".join(re.sub(r"[^a-z ]", " ", t).split())
 
 
-def identifier(texte, base):
-    """Renvoie au plus 3 produits candidats ; liste vide si le produit est inconnu."""
-    requete = normaliser(texte)
+def _extraire_medicament(texte, cle_api):
+    client = Groq(api_key=cle_api, timeout=8.0)
+    completion = client.chat.completions.create(
+        model=MODELE_GROQ,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Extract the name of the medication mentioned in the message."
+                    "Output ONLY the medication name, or an empty string if no medication is clearly mentioned."
+                    "and Do not add any extra text, explanation, or formatting, and do not hallucinate or make anything up."
+                ),
+            },
+            {"role": "user", "content": texte},
+        ],
+        temperature=0,
+        max_completion_tokens=64,
+        stream=False,
+    )
+    return completion.choices[0].message.content or ""
+
+
+def _chercher(requete, base):
     if not requete:
         return []
-    return [p for p in base.produits.values()
-            if requete in map(normaliser, [p["nom"], *p["synonymes"], *p["substances"]])][:3]
+
+    candidats = []
+    for ordre, produit in enumerate(base.produits.values()):
+        noms = map(
+            normaliser,
+            [produit["nom"], *produit["synonymes"], *produit["substances"]],
+        )
+        score = 0.0
+        for nom in noms:
+            if not nom:
+                continue
+            if requete in nom or (len(nom) >= 4 and nom in requete):
+                score = 1.0
+                break
+
+            score = max(score, SequenceMatcher(None, requete, nom).ratio())
+            if len(requete) >= 4:
+                score = max(
+                    score,
+                    *(
+                        SequenceMatcher(None, mot_requete, mot_nom).ratio()
+                        for mot_requete in requete.split()
+                        for mot_nom in nom.split()
+                    ),
+                )
+
+        if score >= SEUIL_SIMILARITE:
+            candidats.append((score, ordre, produit))
+
+    candidats.sort(key=lambda resultat: (-resultat[0], resultat[1]))
+    return [produit for _, _, produit in candidats[:3]]
+
+
+def identifier(texte, base):
+    """Extrait le médicament puis renvoie jusqu'à 3 produits de la base."""
+    cle_api = os.getenv("LLM_API_KEY")
+    if cle_api:
+        try:
+            medicament = _extraire_medicament(texte, cle_api)
+        except APIError as erreur:
+            logging.warning(
+                "Appel Groq impossible (%s) ; recherche dans le texte original.",
+                type(erreur).__name__,
+            )
+        else:
+            return _chercher(normaliser(medicament), base)
+
+    # Garde le comportement local lorsque Groq n'est pas configuré ou disponible.
+    requete = normaliser(texte)
+    return _chercher(requete, base)
