@@ -29,6 +29,7 @@ python -m app.bot
 | `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
 | `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
 | `app/base.py` | A | lecture de la base, règles validées uniquement |
+| `app/chrono.py` | F | mesure du temps de réponse (SC-9) : `python -m app.chrono` |
 | `app/atlas.py` | F | publication de `base.json` sur MongoDB Atlas ; mode d'emploi : [docs/base_atlas.md](docs/base_atlas.md) |
 | `app/identification.py`, `app/photo.py` | B | produit à partir du texte ou d'une photo |
 | `app/moteur.py` | C | **moteur de règles** : profil + produit → rapport |
