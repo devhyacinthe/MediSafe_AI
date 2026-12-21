@@ -80,10 +80,18 @@ remettre la clé du LLM juste après.
 ## 5. SC-9 : temps de réponse (avant la soutenance)
 
 Chronométrer **20 vérifications**, du message envoyé à la réponse reçue. Chacune doit prendre
-**moins de 10 secondes**. Utiliser les produits de la base, avec et sans faute de frappe, et au
+**moins de 10 secondes**.
+
+Première mesure, sans Telegram : `python -m app.chrono` rejoue 20 vérifications avec la vraie
+base et le vrai LLM, puis affiche « SC-9 réussi » ou les vérifications trop lentes. Ensuite,
+mesurer dans Telegram, sur le téléphone. Utiliser les produits de la base, avec et sans faute de frappe, et au
 moins 3 photos. Noter les temps dans un tableau : il servira de preuve pendant la soutenance.
 
 ## 6. Feuille de résultats
+
+Avant les essais dans Telegram, `pytest tests/test_scenarios.py -rxX` montre où en sont les
+scénarios : `xfailed` = un lot n'a pas fini (son nom est affiché), `xpassed` = le scénario
+marche, le lot F retire alors son marqueur `@attend`.
 
 À remplir lors du test complet (30 décembre) puis lors de la répétition (3 et 4 janvier). Pour
 chaque échec, ouvrir une issue avec le label du lot concerné.

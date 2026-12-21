@@ -19,7 +19,7 @@ Personne ne pousse directement sur `develop` ni sur `main` : GitHub le refuse.
 | C – Moteur de règles | `lot-c-moteur` | `app/moteur.py` |
 | D – LLM et conformité | `lot-d-llm` | `app/llm.py`, `app/conformite.py`, `app/messages.py` |
 | E – Bot et profil | `lot-e-bot` | `app/bot.py`, `app/profils.py` |
-| F – Intégration | `lot-f-integration` | `tests/`, `docs/`, `README.md`, `app/atlas.py`, `app/service.py` |
+| F – Intégration | `lot-f-integration` | `tests/`, `docs/`, `README.md`, `app/atlas.py`, `app/service.py`, `app/chrono.py` |
 
 Chacun peut aussi modifier les tests de son lot, pour retirer `@a_faire` ou en ajouter.
 
