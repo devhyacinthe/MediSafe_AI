@@ -1,6 +1,11 @@
 """Identification d'un produit à partir du texte saisi ou lu sur une photo (lot B).
 
 Le LLM extrait le nom du médicament ; la base reste la seule source des candidats.
+Si le LLM est absent, en panne, ne renvoie rien ou un nom absent de la base, on cherche
+directement dans le texte saisi : le LLM ne peut qu'aider, jamais empêcher de trouver.
+
+identifier() fait un appel réseau (jusqu'à 8 s) : le bot l'appelle avec asyncio.to_thread
+pour ne pas bloquer les autres utilisateurs.
 """
 import logging
 import os
@@ -10,6 +15,7 @@ from difflib import SequenceMatcher
 
 from groq import APIError, Groq
 
+MODELE_GROQ = "openai/gpt-oss-120b"       # par défaut ; LLM_MODELE dans .env le remplace
 SEUIL_SIMILARITE = 0.72
 # Mots trop génériques pour la comparaison mot à mot.
 MOTS_IGNORES = {"principe", "principes", "actif", "actifs", "acide", "unknown"}
@@ -23,9 +29,10 @@ def normaliser(texte):
     return " ".join(re.sub(r"[^a-z ]", " ", t).split())
 
 
-def _extraire_medicament(texte, cle_api, modele):
+def _extraire_medicament(texte, cle_api):
     # Le SDK Groq connaît déjà l'adresse de l'API.
     client = Groq(api_key=cle_api, timeout=8.0)
+    modele = os.getenv("LLM_MODELE") or MODELE_GROQ
     requete = {
         "model": modele,
         "messages": [
@@ -94,19 +101,18 @@ def _chercher(requete, base):
 def identifier(texte, base):
     """Extrait le médicament puis renvoie jusqu'à 3 produits de la base."""
     cle_api = os.getenv("LLM_API_KEY")
-    modele = os.getenv("LLM_MODELE")
-    if cle_api and modele:
+    if cle_api:
         try:
-            medicament = _extraire_medicament(texte, cle_api, modele)
+            medicament = _extraire_medicament(texte, cle_api)
         except (APIError, IndexError, AttributeError, TypeError) as erreur:
             logging.warning(
                 "Appel Groq impossible (%s) ; recherche dans le texte original.",
                 type(erreur).__name__,
             )
         else:
-            resultats = _chercher(normaliser(medicament), base)
-            if resultats:
-                return resultats
+            if candidats := _chercher(normaliser(medicament), base):
+                return candidats
+            # Réponse vide ou nom absent de la base : on cherche dans le texte saisi.
 
-    # Repli : LLM absent, en échec, ou nom extrait introuvable dans la base.
+    # Recherche locale : sans LLM, LLM en panne, ou LLM sans résultat utile.
     return _chercher(normaliser(texte), base)

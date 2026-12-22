@@ -1,15 +1,14 @@
 """Bot Telegram MediSafe AI (lot E). Lancer : python -m app.bot
 
 Aucune logique médicale ici : le bot affiche ce que décident le moteur et le filtre.
-
-Version minimale : consentement, saisie d'un nom, confirmation, réponse.
-À DÉVELOPPER (dossier, 5.3 et 5.7) : les commandes qui appellent a_developper(), la photo,
-les textes, la gestion des erreurs et le découpage des longs messages.
+Rien n'est enregistré avant « J'accepte » ; /supprimer efface tout, immédiatement.
 """
+import asyncio
 import logging
 import os
 
 from dotenv import load_dotenv
+from telegram import BotCommand
 from telegram import InlineKeyboardButton as Bouton
 from telegram import InlineKeyboardMarkup as Clavier
 from telegram.ext import (
@@ -20,122 +19,343 @@ from telegram.ext import (
     filters,
 )
 
-from app import conformite, messages
+from app import conformite, contrats, messages
 from app.base import Base
-from app.identification import identifier
-from app.profils import Profils, pseudonyme
+from app.identification import identifier, normaliser
+from app.photo import lire_nom
+from app.profils import Profils, pseudonyme, reconnaitre_allergie
 from app.service import reponse
 
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)   # ses journaux affichent le jeton du bot
+log = logging.getLogger("medisafe")
+load_dotenv()                                           # avant Profils() : lit MONGODB_PROFILS_URI
 base, profils = Base(), Profils()
 
-ACCUEIL = ("Bienvenue sur MediSafe AI (prototype en développement). Votre accord est gardé "
-           "en mémoire jusqu'à l'arrêt du bot. Les échanges Telegram ne sont pas chiffrés de "
-           "bout en bout : n'indiquez ni votre nom ni votre numéro.\n\n"
-           + messages.AVERTISSEMENT)
-AIDE = "Envoyez le nom d'un produit pour le vérifier."
+LIMITE = 4096                                           # taille maximale d'un message Telegram
+ACCUEIL = ("Bienvenue sur MediSafe AI (prototype en développement). Vos données de profil "
+           "(traitements, allergies, situation) sont enregistrées sous un pseudonyme, sans "
+           "votre identifiant Telegram, et /supprimer les efface tout de suite. Les échanges "
+           "Telegram ne sont pas chiffrés de bout en bout : n'indiquez ni votre nom ni votre "
+           "numéro.\n\n" + messages.AVERTISSEMENT)
+SITUATIONS = {"grossesse": "GROSSESSE", "allaitement": "ALLAITEMENT",
+              "reins": "INSUFFISANCE_RENALE", "enfant": "MOINS_DE_15_ANS"}
+LIBELLE_SITUATION = {"GROSSESSE": "grossesse", "ALLAITEMENT": "allaitement",
+                     "INSUFFISANCE_RENALE": "maladie des reins", "MOINS_DE_15_ANS": "enfant de moins de 15 ans"}
+MENU = [("1. 👤 Mon profil", "menu:profil"), ("2. 💊 Ajouter un traitement", "menu:ajouter"),
+        ("3. ➖ Retirer un traitement", "menu:retirer"), ("4. ⚠️ Déclarer une allergie", "menu:allergie"),
+        ("5. 🩺 Ma situation", "menu:situation"), ("6. ❓ Aide", "menu:aide"),
+        ("7. 🗑 Supprimer mes données", "menu:supprimer")]
+TEXTE_MENU = ("Menu MediSafe : touchez un bouton ou tapez son numéro.\n\n"
+              + "\n".join(m[0] for m in MENU)
+              + "\n\nPour vérifier un produit, envoyez simplement son nom ou une photo de la boîte.")
+AIDE = ("Commandes :\n"
+        "/menu : le menu numéroté\n"
+        "/ajouter <nom> : ajouter un traitement suivi\n"
+        "/retirer <nom> : retirer un traitement\n"
+        "/allergie <nom> : déclarer une allergie (substance ou famille, ex. penicillines)\n"
+        "/situation grossesse|allaitement|reins|enfant oui|non\n"
+        "/profil : voir votre profil\n"
+        "/supprimer : effacer toutes vos données\n"
+        "/aide : ce message\n\n"
+        "Pour vérifier un produit, envoyez son nom ou une photo de la boîte "
+        "(cadrez uniquement le nom du produit).")
+
+
+# ---------- utilitaires ----------
+
+def decouper(texte, limite=LIMITE):
+    """Découpe un long message en morceaux, de préférence aux sauts de ligne."""
+    morceaux = []
+    while len(texte) > limite:
+        coupe = texte.rfind("\n", 0, limite)
+        if coupe <= 0:
+            coupe = limite
+        morceaux.append(texte[:coupe])
+        texte = texte[coupe:].lstrip("\n")
+    if texte:
+        morceaux.append(texte)
+    return morceaux
+
+
+async def envoyer(update, texte, clavier=None):
+    morceaux = decouper(texte)
+    for i, morceau in enumerate(morceaux):
+        if clavier is not None and i == len(morceaux) - 1:
+            await update.effective_message.reply_text(morceau, reply_markup=clavier)
+        else:
+            await update.effective_message.reply_text(morceau)
+
+
+def boutons(lignes):
+    return Clavier([[Bouton(texte, callback_data=donnee)] for texte, donnee in lignes])
 
 
 def pid(update):
     return pseudonyme(update.effective_user.id)
 
 
+def mots(ctx):
+    return list(ctx.args or [])        # vide quand l'appel vient d'un bouton
+
+
 async def exiger_profil(update):
     p = profils.lire(pid(update))
     if p is None:
-        await update.effective_message.reply_text("Tapez d'abord /start pour donner votre accord.")
+        await envoyer(update, "Tapez d'abord /start pour donner votre accord.")
     return p
 
 
-async def a_developper(update):
-    await update.message.reply_text("Cette fonction n'est pas encore disponible.")
+def texte_profil(p):
+    noms = [base.produits[i]["nom"] for i in p["traitements"] if i in base.produits]
+    lignes = ["👤 Votre profil", "",
+              "💊 Traitements suivis : " + (", ".join(noms) or "aucun"),
+              "⚠️ Allergies : " + (", ".join(p["allergies"]) or "aucune"), "🩺 Situations :"]
+    for cond in contrats.CONDITIONS:
+        v = p["conditions"].get(cond)
+        lignes.append(f"  • {LIBELLE_SITUATION[cond]} : "
+                      + ("oui" if v is True else "non" if v is False else "non renseignée"))
+    return "\n".join(lignes + ["", "Modifier : /menu. Tout effacer : /supprimer."])
 
+
+# ---------- commandes ----------
 
 async def start(update, ctx):
-    await update.message.reply_text(ACCUEIL, reply_markup=Clavier([[
-        Bouton("J'accepte", callback_data="ok"), Bouton("Je refuse", callback_data="non")]]))
+    if profils.lire(pid(update)) is not None:
+        await envoyer(update, "Vous avez déjà accepté les conditions.\n\n" + TEXTE_MENU, boutons(MENU))
+        return
+    await envoyer(update, ACCUEIL, boutons([("J'accepte", "ok"), ("Je refuse", "non")]))
 
 
 async def aide(update, ctx):
-    await update.message.reply_text(AIDE)
+    await envoyer(update, AIDE)
+
+
+async def menu(update, ctx):
+    if await exiger_profil(update) is not None:
+        await envoyer(update, TEXTE_MENU, boutons(MENU))
 
 
 async def ajouter(update, ctx):
     """/ajouter <nom> : proposer les candidats en boutons, puis ajouter le traitement."""
-    await a_developper(update)
+    if await exiger_profil(update) is None:
+        return
+    nom = " ".join(mots(ctx))
+    if not nom:
+        await envoyer(update, "Indiquez le nom du traitement, par exemple : /ajouter coumadine")
+        return
+    await proposer_ajout(update, nom)
+
+
+async def proposer_ajout(update, nom):
+    candidats = await asyncio.to_thread(identifier, nom, base)     # LLM : ne bloque pas le bot
+    if not candidats:
+        await envoyer(update, messages.REFUS_INCONNU)
+        return
+    await envoyer(update, "Quel traitement suivez-vous ?",
+                  boutons([(c["nom"], f"ajout:{c['id']}") for c in candidats] + [("Aucun", "annuler")]))
 
 
 async def retirer(update, ctx):
     """/retirer <nom> : retirer un traitement."""
-    await a_developper(update)
+    p = await exiger_profil(update)
+    if p is None:
+        return
+    suivis = [base.produits[i] for i in p["traitements"] if i in base.produits]
+    if nom := " ".join(mots(ctx)):
+        ids = {c["id"] for c in await asyncio.to_thread(identifier, nom, base)}
+        suivis = [s for s in suivis if s["id"] in ids]
+    if not suivis:
+        await envoyer(update, "Aucun traitement correspondant dans votre profil (voir /profil).")
+        return
+    await envoyer(update, "Quel traitement retirer ?",
+                  boutons([(s["nom"], f"retrait:{s['id']}") for s in suivis] + [("Annuler", "annuler")]))
 
 
 async def allergie(update, ctx):
-    """/allergie <nom> : enregistrer les clés données par profils.reconnaitre_allergie.
+    """/allergie <nom> : enregistrer les clés données par profils.reconnaitre_allergie."""
+    if await exiger_profil(update) is None:
+        return
+    nom = " ".join(mots(ctx))
+    if not nom:
+        await envoyer(update, "Indiquez la substance ou la famille, par exemple : /allergie penicillines")
+        return
+    await declarer_allergie(update, nom)
 
-    Si le nom est inconnu, ne rien enregistrer et répondre « Allergie NON enregistrée ».
-    """
-    await a_developper(update)
+
+async def declarer_allergie(update, nom):
+    cles = await asyncio.to_thread(reconnaitre_allergie, nom, base)
+    if not cles:
+        await envoyer(update, "Allergie NON enregistrée : je ne trouve pas cette substance ou "
+                              "cette famille dans ma base. Signalez-la à votre pharmacien.")
+        return
+    p = profils.lire(pid(update))
+    profils.modifier(pid(update), "allergies", p["allergies"] + [k for k in cles if k not in p["allergies"]])
+    await envoyer(update, "Allergie enregistrée : " + ", ".join(cles) + ".")
 
 
 async def situation(update, ctx):
     """/situation grossesse|allaitement|reins|enfant oui|non : remplir « conditions »."""
-    await a_developper(update)
+    if await exiger_profil(update) is None:
+        return
+    args = [normaliser(m) for m in mots(ctx)]
+    if len(args) != 2 or args[0] not in SITUATIONS or args[1] not in ("oui", "non"):
+        await envoyer(update, "Utilisation : /situation grossesse|allaitement|reins|enfant oui|non")
+        return
+    await enregistrer_situation(update, SITUATIONS[args[0]], args[1] == "oui")
+
+
+async def enregistrer_situation(update, cond, valeur):
+    p = profils.lire(pid(update))
+    profils.modifier(pid(update), "conditions", {**p["conditions"], cond: valeur})
+    await envoyer(update, f"Situation enregistrée : {LIBELLE_SITUATION[cond]} : {'oui' if valeur else 'non'}.")
 
 
 async def profil(update, ctx):
     """/profil : afficher traitements, allergies et situations."""
-    await a_developper(update)
+    if (p := await exiger_profil(update)) is not None:
+        await envoyer(update, texte_profil(p))
 
 
 async def supprimer(update, ctx):
     """/supprimer : effacer immédiatement toutes les données de l'utilisateur."""
-    await a_developper(update)
+    existait = profils.supprimer(pid(update))
+    ctx.user_data.clear()
+    await envoyer(update, "Toutes vos données ont été effacées. Tapez /start pour recommencer."
+                  if existait else "Aucune donnée n'était enregistrée.")
 
 
 async def photo(update, ctx):
-    """Photo de boîte : app.photo.lire_nom, puis identification et confirmation."""
-    await a_developper(update)
+    """Photo de boîte : lire le nom (en mémoire, jamais sur disque), puis confirmation."""
+    if await exiger_profil(update) is None:
+        return
+    fichier = await update.message.photo[-1].get_file()
+    image = bytes(await fichier.download_as_bytearray())
+    nom = await asyncio.to_thread(lire_nom, image)
+    del image
+    if not nom:
+        await envoyer(update, messages.REFUS_PHOTO)
+        return
+    await proposer_verification(update, nom, f"J'ai lu « {nom} ». Est-ce bien ce produit ?")
+
+
+async def proposer_verification(update, nom, question):
+    candidats = await asyncio.to_thread(identifier, nom, base)
+    if not candidats:
+        await envoyer(update, messages.REFUS_INCONNU)
+        return
+    await envoyer(update, question, boutons(
+        [(c["nom"], f"verif:{c['id']}") for c in candidats] + [("Aucun de ceux-ci", "annuler")]))
 
 
 async def texte(update, ctx):
     if await exiger_profil(update) is None:
         return
     message = update.message.text
+    attente = ctx.user_data.pop("attente", None)          # réponse à un bouton du menu
+    if attente == "ajouter":
+        await proposer_ajout(update, message)
+        return
+    if attente == "allergie":
+        await declarer_allergie(update, message)
+        return
+    numero = message.strip()
+    if numero.isdigit() and 1 <= int(numero) <= len(MENU):    # numéro du menu tapé au clavier
+        await choix_menu(update, ctx, MENU[int(numero) - 1][1].split(":")[1])
+        return
     if conformite.est_demande_interdite(message):
-        await update.message.reply_text(messages.REFUS_PRESCRIPTION)
+        await envoyer(update, messages.REFUS_PRESCRIPTION)
         return
-    candidats = identifier(message, base)
-    if not candidats:
-        await update.message.reply_text(messages.REFUS_INCONNU)
-        return
-    await update.message.reply_text("Est-ce bien ce produit ?", reply_markup=Clavier(
-        [[Bouton(c["nom"], callback_data=f"verif:{c['id']}")] for c in candidats]))
+    await proposer_verification(update, message, "Est-ce bien ce produit ?")
+
+
+async def choix_menu(update, ctx, choix):
+    if choix == "profil":
+        await profil(update, ctx)
+    elif choix in ("ajouter", "allergie"):
+        ctx.user_data["attente"] = choix
+        await envoyer(update, "Tapez le nom du traitement :" if choix == "ajouter"
+                      else "Tapez la substance ou la famille (ex. penicillines) :")
+    elif choix == "retirer":
+        await retirer(update, ctx)
+    elif choix == "situation":
+        await envoyer(update, "Quelle situation voulez-vous renseigner ?",
+                      boutons([(LIBELLE_SITUATION[c], f"sit:{c}") for c in contrats.CONDITIONS]))
+    elif choix == "aide":
+        await envoyer(update, AIDE)
+    elif choix == "supprimer":
+        await envoyer(update, "Effacer toutes vos données (profil, traitements, allergies) ?",
+                      boutons([("🗑 Oui, tout effacer", "suppr"), ("Annuler", "annuler")]))
 
 
 async def bouton(update, ctx):
     q = update.callback_query
     await q.answer()
-    if q.data == "ok":
+    data = q.data or ""
+    try:
+        await q.edit_message_reply_markup(None)           # un bouton ne sert qu'une fois
+    except Exception:
+        pass                                              # message trop ancien : sans importance
+    if data == "ok":
         profils.creer(pid(update))
-        await q.edit_message_text("Merci ! " + AIDE)
-    elif q.data == "non":
-        await q.edit_message_text("Compris : aucune donnée n'est enregistrée.")
+        await envoyer(update, "Merci !\n\n" + TEXTE_MENU, boutons(MENU))
+    elif data == "non":
+        await envoyer(update, "Compris : aucune donnée n'est enregistrée.")
+    elif data == "annuler":
+        await envoyer(update, "D'accord. Vous pouvez retaper le nom ou demander conseil à un pharmacien.")
+    elif data == "suppr":
+        await supprimer(update, ctx)
+    elif data == "menu:aide" or data == "menu:supprimer":
+        await choix_menu(update, ctx, data[5:])
     elif (p := profils.lire(pid(update))) is None:
-        await q.edit_message_text("Tapez d'abord /start.")
-    elif q.data.startswith("verif:"):
-        await q.message.reply_text(reponse(p, base.produits[q.data[6:]], base))
+        await envoyer(update, "Tapez d'abord /start pour donner votre accord.")
+    elif data.startswith("menu:"):
+        await choix_menu(update, ctx, data[5:])
+    elif data.startswith("sit:") and data[4:] in contrats.CONDITIONS:
+        await envoyer(update, f"{LIBELLE_SITUATION[data[4:]].capitalize()} : oui ou non ?", boutons(
+            [("Oui", f"sitval:{data[4:]}:oui"), ("Non", f"sitval:{data[4:]}:non"), ("Annuler", "annuler")]))
+    elif data.startswith("sitval:"):
+        _, cond, rep = data.split(":")
+        if cond in contrats.CONDITIONS and rep in ("oui", "non"):
+            await enregistrer_situation(update, cond, rep == "oui")
+    elif (produit := base.produits.get(data.partition(":")[2])) is None:
+        await envoyer(update, messages.REFUS_INCONNU)
+    elif data.startswith("ajout:"):
+        if produit["id"] not in p["traitements"]:
+            profils.modifier(pid(update), "traitements", p["traitements"] + [produit["id"]])
+        await envoyer(update, f"Traitement ajouté : {produit['nom']}.")
+    elif data.startswith("retrait:"):
+        profils.modifier(pid(update), "traitements", [i for i in p["traitements"] if i != produit["id"]])
+        await envoyer(update, f"Traitement retiré : {produit['nom']}.")
+    elif data.startswith("verif:"):
+        await envoyer(update, await asyncio.to_thread(reponse, p, produit, base))
+
+
+async def erreur(update, ctx):
+    log.error("Erreur pendant le traitement d'un message", exc_info=ctx.error)
+    if update is not None and getattr(update, "effective_message", None):
+        await update.effective_message.reply_text(
+            "Une erreur est survenue. Réessayez dans un instant ; en cas d'urgence, "
+            "demandez conseil à un pharmacien.")
+
+
+async def declarer_commandes(app):
+    await app.bot.set_my_commands([
+        BotCommand("menu", "Ouvrir le menu"), BotCommand("profil", "Voir mon profil"),
+        BotCommand("ajouter", "Ajouter un traitement"), BotCommand("retirer", "Retirer un traitement"),
+        BotCommand("allergie", "Déclarer une allergie"), BotCommand("situation", "Ma situation"),
+        BotCommand("aide", "Aide"), BotCommand("supprimer", "Effacer mes données")])
 
 
 def main():
     load_dotenv()
-    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
-    for f in (start, aide, ajouter, retirer, allergie, situation, profil, supprimer):
+    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(declarer_commandes).build()
+    for f in (start, aide, menu, ajouter, retirer, allergie, situation, profil, supprimer):
         app.add_handler(CommandHandler(f.__name__, f))
     app.add_handler(CallbackQueryHandler(bouton))
     app.add_handler(MessageHandler(filters.PHOTO, photo))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, texte))
+    app.add_error_handler(erreur)
     app.run_polling()
 
 
