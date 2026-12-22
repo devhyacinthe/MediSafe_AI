@@ -32,9 +32,13 @@ dans la base).
 Substance, dans `"substances"` :
 
 ```json
-{"dci": "<minuscules sans accents>", "nom": "<Nom lisible>", "classe": "<famille>",
+{"dci": "<minuscules sans accents>", "nom": "<Nom lisible>", "classe": "<famille principale>",
+ "classes": ["<famille principale>", "<autre famille du Thésaurus>"],
  "type": "MEDICAMENT", "documentee": true}
 ```
+
+`classes` liste toutes les familles du Thésaurus qui contiennent la substance, dont
+`classe`. Une règle `classe:x` vise toutes les substances qui ont `x` dans `classes`.
 
 Produit, dans `"produits"` :
 
@@ -49,7 +53,16 @@ Interaction, dans `"regles"` :
 {"id": "R<numéro suivant>", "type": "INTERACTION", "elements": ["<dci>", "classe:<famille>"],
  "gravite": "<niveau>", "explication": "<risque, en français simple>",
  "conduite": "<orientation vers un médecin ou un pharmacien>",
- "source": "ANSM", "statut": "BROUILLON"}
+ "source": "ANSM", "page": <page du Thésaurus>, "statut": "BROUILLON"}
+```
+
+`page` est facultatif : il aide la relecture. Quand le Thésaurus donne plusieurs niveaux
+selon la dose, un antécédent ou l'indication, ajouter `niveaux` (au moins 2) et mettre dans
+`gravite` le plus grave :
+
+```json
+"niveaux": [{"gravite": "CONTRE_INDICATION", "si": "<condition, en français>"},
+            {"gravite": "DECONSEILLEE", "si": "<autre condition>"}]
 ```
 
 Contre-indication liée à une situation, dans `"regles"` :
