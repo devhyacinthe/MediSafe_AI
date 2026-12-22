@@ -57,7 +57,7 @@ def test_extrait_le_medicament_avec_groq(monkeypatch, base):
             class completions:
                 @staticmethod
                 def create(**parametres):
-                    assert parametres["model"] == "qwen/qwen3.8-27b"
+                    assert parametres["model"] == "openai/gpt-oss-120b"
                     assert parametres["stream"] is False
                     return SimpleNamespace(
                         choices=[
