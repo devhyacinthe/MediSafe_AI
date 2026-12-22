@@ -10,8 +10,9 @@ from difflib import SequenceMatcher
 
 from groq import APIError, Groq
 
-MODELE_GROQ = "openai/gpt-oss-120b"
 SEUIL_SIMILARITE = 0.72
+# Mots trop génériques pour la comparaison mot à mot.
+MOTS_IGNORES = {"principe", "principes", "actif", "actifs", "acide", "unknown"}
 
 
 def normaliser(texte):
@@ -22,25 +23,31 @@ def normaliser(texte):
     return " ".join(re.sub(r"[^a-z ]", " ", t).split())
 
 
-def _extraire_medicament(texte, cle_api):
+def _extraire_medicament(texte, cle_api, modele):
+    # Le SDK Groq connaît déjà l'adresse de l'API.
     client = Groq(api_key=cle_api, timeout=8.0)
-    completion = client.chat.completions.create(
-        model=MODELE_GROQ,
-        messages=[
+    requete = {
+        "model": modele,
+        "messages": [
             {
                 "role": "system",
                 "content": (
-                    "Extract the name of the medication mentioned in the message."
-                    "Output ONLY the medication name, or an empty string if no medication is clearly mentioned."
-                    "and Do not add any extra text, explanation, or formatting, and do not hallucinate or make anything up."
+                    "Extract the name of the medication mentioned in the message. "
+                    "Output ONLY the medication name, or an empty string if no medication "
+                    "is clearly mentioned. Do not add any extra text, explanation, or "
+                    "formatting, and do not hallucinate or make anything up."
                 ),
             },
             {"role": "user", "content": texte},
         ],
-        temperature=0,
-        max_completion_tokens=64,
-        stream=False,
-    )
+        "temperature": 0,
+        "max_completion_tokens": 512,
+        "stream": False,
+    }
+    if "gpt-oss" in modele:
+        requete["reasoning_effort"] = "low"
+
+    completion = client.chat.completions.create(**requete)
     return completion.choices[0].message.content or ""
 
 
@@ -65,12 +72,16 @@ def _chercher(requete, base):
             score = max(score, SequenceMatcher(None, requete, nom).ratio())
             if len(requete) >= 4:
                 score = max(
-                    score,
-                    *(
-                        SequenceMatcher(None, mot_requete, mot_nom).ratio()
-                        for mot_requete in requete.split()
-                        for mot_nom in nom.split()
-                    ),
+                    [
+                        score,
+                        *(
+                            SequenceMatcher(None, mot_requete, mot_nom).ratio()
+                            for mot_requete in requete.split()
+                            if mot_requete not in MOTS_IGNORES
+                            for mot_nom in nom.split()
+                            if mot_nom not in MOTS_IGNORES
+                        ),
+                    ]
                 )
 
         if score >= SEUIL_SIMILARITE:
@@ -83,17 +94,19 @@ def _chercher(requete, base):
 def identifier(texte, base):
     """Extrait le médicament puis renvoie jusqu'à 3 produits de la base."""
     cle_api = os.getenv("LLM_API_KEY")
-    if cle_api:
+    modele = os.getenv("LLM_MODELE")
+    if cle_api and modele:
         try:
-            medicament = _extraire_medicament(texte, cle_api)
-        except APIError as erreur:
+            medicament = _extraire_medicament(texte, cle_api, modele)
+        except (APIError, IndexError, AttributeError, TypeError) as erreur:
             logging.warning(
                 "Appel Groq impossible (%s) ; recherche dans le texte original.",
                 type(erreur).__name__,
             )
         else:
-            return _chercher(normaliser(medicament), base)
+            resultats = _chercher(normaliser(medicament), base)
+            if resultats:
+                return resultats
 
-    # Garde le comportement local lorsque Groq n'est pas configuré ou disponible.
-    requete = normaliser(texte)
-    return _chercher(requete, base)
+    # Repli : LLM absent, en échec, ou nom extrait introuvable dans la base.
+    return _chercher(normaliser(texte), base)

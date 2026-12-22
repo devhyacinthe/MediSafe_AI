@@ -65,6 +65,9 @@ def lire_nom(image: bytes):
         "max_tokens": 128,
         "stream": False,
     }
+    # Sans réflexion, la limite de jetons sert entièrement à la réponse.
+    if "qwen3" in modele:
+        requete["reasoning_effort"] = "none"
 
     try:
         response = httpx.post(
@@ -113,5 +116,9 @@ def lire_nom(image: bytes):
     if not nom or not principe_actif:
         logging.warning("Réponse de vision incomplète : nom ou principe actif manquant.")
         return None
+
+    # Le principe actif n'est pas toujours visible : ne pas afficher « UNKNOWN ».
+    if principe_actif.casefold() == "unknown":
+        return nom
 
     return f"{nom} (principe actif : {principe_actif})"
