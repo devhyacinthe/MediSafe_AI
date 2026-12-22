@@ -7,19 +7,21 @@ Ni nom, ni historique, ni photo.
 Stockage :
 - Profils(fichier) : fichier JSON local, au format {pseudonyme: document}. Un fichier donné
   explicitement (tests) n'utilise jamais Atlas.
-- Profils() : MongoDB Atlas si MONGODB_PROFILS_URI est renseigné dans .env (compte du lot F,
-  avec écriture ; base « medisafe_profils », collection « profils », _id = pseudonyme).
-  Sans Atlas, ou si Atlas est injoignable, repli sur le fichier JSON local.
+- Profils() : MongoDB Atlas si MONGODB_PROFILS_URI est renseigné (choix de l'équipe pour le
+  prototype, profils fictifs uniquement ; même cluster que la base, base « medisafe_profils »,
+  collection « profils », _id = pseudonyme), sinon le fichier JSON local.
+  Atlas est alors le SEUL stockage : s'il est
+  injoignable, l'opération échoue et le bot affiche son message d'erreur. Jamais de repli
+  silencieux sur le fichier, qui répartirait les profils entre deux endroits et rendrait
+  /supprimer incomplet.
+L'appelant charge .env avant de créer Profils() (le bot le fait au démarrage).
 """
 import hashlib
 import hmac
 import json
-import logging
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-
-from dotenv import load_dotenv
 
 from app.identification import identifier, normaliser
 
@@ -50,7 +52,9 @@ def reconnaitre_allergie(texte, base):
     requete = _singulier(texte)
     if not requete:
         return []
-    cles = {s["dci"] for s in base.substances.values()} | {s["classe"] for s in base.substances.values()}
+    cles = set()
+    for s in base.substances.values():                  # format v2 : classe + classes
+        cles |= {s["dci"], s["classe"], *s.get("classes", [])}
     for cle in sorted(cles):
         if _singulier(cle) == requete:
             return [cle]
@@ -61,7 +65,6 @@ def reconnaitre_allergie(texte, base):
 # ---- Profils ----------------------------------------------------------------------------
 class Profils:
     def __init__(self, fichier=None):
-        load_dotenv()
         self.fichier = Path(fichier or FICHIER)
         self._uri = None if fichier else (os.getenv("MONGODB_PROFILS_URI") or None)
         self._collection = None
@@ -74,19 +77,6 @@ class Profils:
             from pymongo import MongoClient
             self._collection = MongoClient(self._uri, serverSelectionTimeoutMS=5000)[NOM_BASE][NOM_COLLECTION]
         return self._collection
-
-    def _essayer_atlas(self, operation):
-        """Exécute operation(collection) sur Atlas ; repli définitif sur le fichier en cas de panne."""
-        coll = self._atlas()
-        if coll is None:
-            return None, False
-        try:
-            return operation(coll), True
-        except Exception as e:                   # panne réseau, droits : on ne perd pas le bot
-            logging.warning("Atlas indisponible pour les profils, fichier local utilisé (%s).",
-                            type(e).__name__)
-            self._uri = None
-            return None, False
 
     # -- Fichier JSON local --
     def _lire_fichier(self):
@@ -102,30 +92,31 @@ class Profils:
         temporaire.replace(self.fichier)
 
     # -- Interface --
+    # Avec Atlas, une panne lève une exception (PyMongoError) : le bot répond « Une erreur
+    # est survenue », au lieu d'écrire ailleurs ou d'annoncer une suppression non faite.
     def creer(self, pid):
         """Appelé uniquement après l'acceptation du consentement. Sans effet si le profil existe."""
         nouveau = {"consentement_le": datetime.now(timezone.utc).isoformat(),
                    "traitements": [], "allergies": [], "conditions": {}}
-        _, ok = self._essayer_atlas(
-            lambda c: c.update_one({"_id": pid}, {"$setOnInsert": nouveau}, upsert=True))
-        if not ok:
-            donnees = self._lire_fichier()
-            donnees.setdefault(pid, nouveau)
-            self._ecrire_fichier(donnees)
+        if (coll := self._atlas()) is not None:
+            coll.update_one({"_id": pid}, {"$setOnInsert": nouveau}, upsert=True)
+            return
+        donnees = self._lire_fichier()
+        donnees.setdefault(pid, nouveau)
+        self._ecrire_fichier(donnees)
 
     def lire(self, pid):
         """Renvoie le profil, ou None sans consentement."""
-        doc, ok = self._essayer_atlas(lambda c: c.find_one({"_id": pid}, {"_id": 0}))
-        return doc if ok else self._lire_fichier().get(pid)
+        if (coll := self._atlas()) is not None:
+            return coll.find_one({"_id": pid}, {"_id": 0})
+        return self._lire_fichier().get(pid)
 
     def modifier(self, pid, champ, valeur):
         """Remplace un champ du profil. Ne crée jamais de profil (pas de consentement)."""
         if champ not in CHAMPS:
             raise ValueError(f"champ non modifiable : {champ}")
-        res, ok = self._essayer_atlas(
-            lambda c: c.update_one({"_id": pid}, {"$set": {champ: valeur}}).matched_count)
-        if ok:
-            if not res:
+        if (coll := self._atlas()) is not None:
+            if not coll.update_one({"_id": pid}, {"$set": {champ: valeur}}).matched_count:
                 raise KeyError(pid)
             return
         donnees = self._lire_fichier()
@@ -135,11 +126,18 @@ class Profils:
         self._ecrire_fichier(donnees)
 
     def supprimer(self, pid):
-        """Efface tout, immédiatement. Renvoie True si un profil existait."""
-        res, ok = self._essayer_atlas(lambda c: c.delete_one({"_id": pid}).deleted_count)
-        if ok:
-            return bool(res)
+        """Efface tout, immédiatement, partout. Renvoie True si un profil existait.
+
+        Avec Atlas : supprime d'abord sur Atlas (exception si Atlas est injoignable : le
+        profil n'est jamais annoncé effacé s'il ne l'est pas), puis dans le fichier local,
+        au cas où une ancienne version du bot y aurait écrit.
+        """
+        existait = False
+        if (coll := self._atlas()) is not None:
+            existait = coll.delete_one({"_id": pid}).deleted_count > 0
         donnees = self._lire_fichier()
-        existait = donnees.pop(pid, None) is not None
-        self._ecrire_fichier(donnees)
+        if pid in donnees:
+            del donnees[pid]
+            self._ecrire_fichier(donnees)
+            existait = True
         return existait

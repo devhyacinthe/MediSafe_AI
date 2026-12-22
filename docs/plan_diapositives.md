@@ -121,7 +121,7 @@ Ne mettre aucun chiffre qui n'a pas été mesuré.
 
 ### 14. Limites et évolutions
 - Limites : base réduite (`[à compléter]` produits), données de test, photo envoyée à un
-  service externe, profil dans un fichier JSON.
+  service externe, profils fictifs non chiffrés sur Atlas.
 - Évolutions (chapitre 9 du dossier) : base officielle importée (PostgreSQL), profil chiffré,
   lecture de photo locale sans envoi de l'image, interface web, déploiement sécurisé.
 
