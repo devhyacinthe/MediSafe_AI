@@ -54,3 +54,12 @@ def test_commande_avec_accent(declarer):
 def test_commande_allergie_inconnue(declarer):
     allergies, reponse = declarer("arachides")
     assert allergies == [] and "non enregistrée" in reponse.lower()
+
+
+def test_famille_secondaire_format_v2():
+    """Format v2 : une famille présente seulement dans « classes » est reconnue."""
+    base = SimpleNamespace(produits={}, substances={"carbamazepine": {
+        "dci": "carbamazepine", "classe": "antiepileptiques",
+        "classes": ["antiepileptiques", "anticonvulsivants metabolises"]}})
+    assert reconnaitre_allergie("Anticonvulsivants métabolisés", base) == \
+        ["anticonvulsivants metabolises"]

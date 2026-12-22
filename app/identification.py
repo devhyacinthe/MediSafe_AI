@@ -1,6 +1,11 @@
 """Identification d'un produit à partir du texte saisi ou lu sur une photo (lot B).
 
 Le LLM extrait le nom du médicament ; la base reste la seule source des candidats.
+Si le LLM est absent, en panne, ne renvoie rien ou un nom absent de la base, on cherche
+directement dans le texte saisi : le LLM ne peut qu'aider, jamais empêcher de trouver.
+
+identifier() fait un appel réseau (jusqu'à 8 s) : le bot l'appelle avec asyncio.to_thread
+pour ne pas bloquer les autres utilisateurs.
 """
 import logging
 import os
@@ -10,7 +15,7 @@ from difflib import SequenceMatcher
 
 from groq import APIError, Groq
 
-MODELE_GROQ = "openai/gpt-oss-120b"
+MODELE_GROQ = "openai/gpt-oss-120b"       # par défaut ; LLM_MODELE dans .env le remplace
 SEUIL_SIMILARITE = 0.72
 
 
@@ -25,7 +30,7 @@ def normaliser(texte):
 def _extraire_medicament(texte, cle_api):
     client = Groq(api_key=cle_api, timeout=8.0)
     completion = client.chat.completions.create(
-        model=MODELE_GROQ,
+        model=os.getenv("LLM_MODELE") or MODELE_GROQ,
         messages=[
             {
                 "role": "system",
@@ -92,8 +97,9 @@ def identifier(texte, base):
                 type(erreur).__name__,
             )
         else:
-            return _chercher(normaliser(medicament), base)
+            if candidats := _chercher(normaliser(medicament), base):
+                return candidats
+            # Réponse vide ou nom absent de la base : on cherche dans le texte saisi.
 
-    # Garde le comportement local lorsque Groq n'est pas configuré ou disponible.
-    requete = normaliser(texte)
-    return _chercher(requete, base)
+    # Recherche locale : sans LLM, LLM en panne, ou LLM sans résultat utile.
+    return _chercher(normaliser(texte), base)

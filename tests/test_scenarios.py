@@ -47,7 +47,7 @@ def test_sc1_ibuprofene_sous_warfarine_et_metformine(base, patient):
     assert "Sources :" in texte and "pharmacien" in texte
 
 
-@attend("B", "C")
+@attend("C")
 def test_sc2_faute_de_frappe_et_allergie(base, patient):
     produit, rapport, texte = verifier("amoxiciline", patient, base)
     assert produit["id"] == "P006"
@@ -81,25 +81,26 @@ def test_sc5_question_si_grossesse_inconnue(base, patient):
     assert "❓" in texte
 
 
-@attend("B")
-def test_scp_photo_lue_puis_proposee(monkeypatch, base):
+def vision_simulee(monkeypatch, contenu):
+    """Modèle de vision simulé : aucune photo ne sort de la machine."""
     class Rep:
         def raise_for_status(self): pass
-        def json(self): return {"choices": [{"message": {"content": "Doliprane 1000 mg"}}]}
+        def json(self): return {"choices": [{"message": {"content": contenu}}]}
     monkeypatch.setenv("VISION_MODELE", "modele-test")
-    monkeypatch.setenv("LLM_BASE_URL", "https://exemple.invalid/v1")
+    monkeypatch.setenv("VISION_BASE_URL", "https://exemple.invalid/v1")
+    monkeypatch.setenv("VISION_API_KEY", "cle-test")
+    monkeypatch.setenv("LLM_API_KEY", "")               # identification sans LLM
     monkeypatch.setattr(httpx, "post", lambda *a, **k: Rep())
+
+
+def test_scp_photo_lue_puis_proposee(monkeypatch, base):
+    vision_simulee(monkeypatch, "Name: Doliprane 1000 mg\nActive ingredient: paracétamol")
     nom = photo.lire_nom(b"\xff\xd8...")
     assert nom and identifier(nom, base)[0]["id"] == "P005"
 
 
 def test_scp_photo_floue(monkeypatch):
-    class Rep:
-        def raise_for_status(self): pass
-        def json(self): return {"choices": [{"message": {"content": "ILLISIBLE"}}]}
-    monkeypatch.setenv("VISION_MODELE", "modele-test")
-    monkeypatch.setenv("LLM_BASE_URL", "https://exemple.invalid/v1")
-    monkeypatch.setattr(httpx, "post", lambda *a, **k: Rep())
+    vision_simulee(monkeypatch, "UNREADABLE")
     assert photo.lire_nom(b"\xff\xd8...") is None
     assert "tapez" in messages.REFUS_PHOTO.lower()
 
@@ -122,7 +123,8 @@ def telegram(monkeypatch, tmp_path, base):
         message = SimpleNamespace(text=texte, reply_text=reply_text)
         update = SimpleNamespace(message=message, effective_message=message,
                                  effective_user=SimpleNamespace(id=42))
-        asyncio.run(getattr(bot, gestionnaire)(update, SimpleNamespace(args=list(args))))
+        ctx = SimpleNamespace(args=list(args), user_data={})
+        asyncio.run(getattr(bot, gestionnaire)(update, ctx))
         return reponses
 
     return SimpleNamespace(envoyer=envoyer, profils=profils, pid=pseudonyme(42))
@@ -148,7 +150,6 @@ def test_sc7_sans_llm_memes_alertes(monkeypatch, base, patient):
     assert all(a["titre"] in texte for a in rapport["alertes"])  # mêmes alertes, message préétabli
 
 
-@attend("E")
 def test_sc8_suppression_du_profil(telegram):
     telegram.profils.creer(telegram.pid)
     telegram.profils.modifier(telegram.pid, "traitements", ["P001"])

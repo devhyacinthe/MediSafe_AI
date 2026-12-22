@@ -29,6 +29,7 @@ from app.service import reponse
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)   # ses journaux affichent le jeton du bot
 log = logging.getLogger("medisafe")
+load_dotenv()                                           # avant Profils() : lit MONGODB_PROFILS_URI
 base, profils = Base(), Profils()
 
 LIMITE = 4096                                           # taille maximale d'un message Telegram
@@ -147,7 +148,7 @@ async def ajouter(update, ctx):
 
 
 async def proposer_ajout(update, nom):
-    candidats = identifier(nom, base)
+    candidats = await asyncio.to_thread(identifier, nom, base)     # LLM : ne bloque pas le bot
     if not candidats:
         await envoyer(update, messages.REFUS_INCONNU)
         return
@@ -162,7 +163,7 @@ async def retirer(update, ctx):
         return
     suivis = [base.produits[i] for i in p["traitements"] if i in base.produits]
     if nom := " ".join(mots(ctx)):
-        ids = {c["id"] for c in identifier(nom, base)}
+        ids = {c["id"] for c in await asyncio.to_thread(identifier, nom, base)}
         suivis = [s for s in suivis if s["id"] in ids]
     if not suivis:
         await envoyer(update, "Aucun traitement correspondant dans votre profil (voir /profil).")
@@ -183,7 +184,7 @@ async def allergie(update, ctx):
 
 
 async def declarer_allergie(update, nom):
-    cles = reconnaitre_allergie(nom, base)
+    cles = await asyncio.to_thread(reconnaitre_allergie, nom, base)
     if not cles:
         await envoyer(update, "Allergie NON enregistrée : je ne trouve pas cette substance ou "
                               "cette famille dans ma base. Signalez-la à votre pharmacien.")
@@ -239,7 +240,7 @@ async def photo(update, ctx):
 
 
 async def proposer_verification(update, nom, question):
-    candidats = identifier(nom, base)
+    candidats = await asyncio.to_thread(identifier, nom, base)
     if not candidats:
         await envoyer(update, messages.REFUS_INCONNU)
         return

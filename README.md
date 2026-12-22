@@ -6,7 +6,7 @@ risque avec les traitements de l'utilisateur.
 texte, mais ne décide jamais des risques ou des conduites à tenir. Les réponses restent
 préétablies ; leur reformulation par un LLM n'est pas encore implémentée.
 Quand `LLM_API_KEY` est renseignée, le texte soumis pour identifier un médicament est
-transmis à Groq (modèle `qwen/qwen3.8-27b` par défaut) ; le résultat est ensuite recherché
+transmis à Groq (modèle `openai/gpt-oss-120b` par défaut, `LLM_MODELE` pour en changer) ; le résultat est ensuite recherché
 dans la base chargée. Sans clé, l'identification textuelle locale est utilisée.
 
 > ⚠️ Prototype académique. `app/donnees/base.json` part **vide** : le lot A la remplit

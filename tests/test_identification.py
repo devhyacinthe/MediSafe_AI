@@ -111,3 +111,49 @@ def test_renvoie_au_plus_trois_candidats(monkeypatch):
     base = SimpleNamespace(produits=produits)
 
     assert len(identifier("medicament", base)) == 3
+
+
+def _faux_groq(reponse):
+    class FauxGroq:
+        def __init__(self, api_key, timeout):
+            pass
+
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**parametres):
+                    return SimpleNamespace(choices=[SimpleNamespace(
+                        message=SimpleNamespace(content=reponse))])
+    return FauxGroq
+
+
+def test_reponse_vide_du_llm_recherche_dans_le_texte(monkeypatch, base):
+    """Le LLM ne renvoie rien : le bot cherche quand même dans ce qu'on a tapé."""
+    monkeypatch.setenv("LLM_API_KEY", "cle-test")
+    monkeypatch.setattr("app.identification.Groq", _faux_groq(""))
+    assert identifier("ibuprofene", base)[0]["id"] == "P003"
+
+
+def test_nom_du_llm_absent_de_la_base_recherche_dans_le_texte(monkeypatch, base):
+    monkeypatch.setenv("LLM_API_KEY", "cle-test")
+    monkeypatch.setattr("app.identification.Groq", _faux_groq("Advil"))
+    assert identifier("ibuprofene 400", base)[0]["id"] == "P003"
+
+
+def test_modele_choisi_dans_env(monkeypatch, base):
+    vus = []
+
+    class FauxGroq(_faux_groq("Ibuprofène")):
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**parametres):
+                    vus.append(parametres["model"])
+                    return SimpleNamespace(choices=[SimpleNamespace(
+                        message=SimpleNamespace(content="Ibuprofène"))])
+
+    monkeypatch.setenv("LLM_API_KEY", "cle-test")
+    monkeypatch.setenv("LLM_MODELE", "autre-modele")
+    monkeypatch.setattr("app.identification.Groq", FauxGroq)
+    identifier("ibuprofene", base)
+    assert vus == ["autre-modele"]
