@@ -2,8 +2,12 @@
 
 Bot Telegram qui vérifie si un médicament, un complément ou une plante présente un
 risque avec les traitements de l'utilisateur.
-**Le moteur de règles décide, le LLM reformule seulement.** Sans LLM, le bot reste
-utilisable : il envoie un message préétabli construit à partir du rapport du moteur.
+**Le moteur de règles décide des alertes.** Groq peut extraire le nom du médicament du
+texte, mais ne décide jamais des risques ou des conduites à tenir. Les réponses restent
+préétablies ; leur reformulation par un LLM n'est pas encore implémentée.
+Quand `LLM_API_KEY` est renseignée, le texte soumis pour identifier un médicament est
+transmis à Groq (modèle `openai/gpt-oss-120b` par défaut, `LLM_MODELE` pour en changer) ; le résultat est ensuite recherché
+dans la base chargée. Sans clé, l'identification textuelle locale est utilisée.
 
 > ⚠️ Prototype académique. `app/donnees/base.json` part **vide** : le lot A la remplit
 > à partir de sources officielles. Tant qu'elle est vide, le bot ne reconnaît aucun
@@ -29,6 +33,7 @@ python -m app.bot
 | `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
 | `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
 | `app/base.py` | A | lecture de la base, règles validées uniquement |
+| `app/chrono.py` | F | mesure du temps de réponse (SC-9) : `python -m app.chrono` |
 | `app/atlas.py` | F | publication de `base.json` sur MongoDB Atlas ; mode d'emploi : [docs/base_atlas.md](docs/base_atlas.md) |
 | `app/identification.py`, `app/photo.py` | B | produit à partir du texte ou d'une photo |
 | `app/moteur.py` | C | **moteur de règles** : profil + produit → rapport |
@@ -68,7 +73,7 @@ répond toujours « information insuffisante ». En tête de chaque fichier, la 
   "meta":    {"version": "2027.01.10", "date_mise_a_jour": "2027-01-10"},
   "sources": {"ANSM": {"libelle": "ANSM, Thésaurus des interactions", "url": "https://…"}},
   "substances": [{"dci": "ibuprofene", "nom": "Ibuprofène", "classe": "ains",
-                  "type": "MEDICAMENT", "documentee": true}],
+                  "classes": ["ains"], "type": "MEDICAMENT", "documentee": true}],
   "produits": [{"id": "P003", "nom": "Ibuprofène 400 mg", "substances": ["ibuprofene"],
                 "synonymes": ["advil", "brufen"], "dosage": "400 mg", "forme": "comprimé"}],
   "regles": [

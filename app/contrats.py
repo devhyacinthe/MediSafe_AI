@@ -32,7 +32,8 @@ Gravite = Literal["CONTRE_INDICATION", "DECONSEILLEE", "PRECAUTION", "A_PRENDRE_
 class Substance(TypedDict):
     dci: str                  # clé : minuscules, sans accents (ex. "acide acetylsalicylique")
     nom: str
-    classe: str               # clé de classe (ex. "ains")
+    classe: str               # classe principale (allergies, affichage) ; figure dans classes
+    classes: list[str]        # toutes les classes du Thésaurus qui contiennent la substance
     type: str                 # MEDICAMENT | COMPLEMENT | PLANTE
     documentee: bool          # False -> refus motivé (gris)
 
@@ -52,7 +53,10 @@ class Regle(TypedDict, total=False):
     elements: list[str]       # INTERACTION : exactement 2 éléments (dci ou "classe:x")
     element: str              # CONTRE_INDICATION : 1 élément
     condition: str            # CONTRE_INDICATION : une des CONDITIONS
-    gravite: str              # une des GRAVITES_REGLE
+    gravite: str              # une des GRAVITES_REGLE ; avec niveaux : la plus grave
+    niveaux: list[dict]       # facultatif : [{"gravite", "si"}] quand le niveau dépend de la
+                              # dose, d'un antécédent ou de l'indication (au moins 2)
+    page: int                 # facultatif : page du Thésaurus, pour la relecture
     explication: str
     conduite: str
     source: str               # clé de la section "sources"
