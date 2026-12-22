@@ -3,9 +3,6 @@ import pytest
 from app import conformite, moteur
 from app.service import reponse
 
-# Retirer @a_faire des tests une fois la fonction développée.
-a_faire = pytest.mark.xfail(reason="lot D : à développer")
-
 # Rapport d'exemple (dossier, 4.4.2) : ces tests ne dépendent pas du lot C.
 RAPPORT = {
     "produit": {"id": "P003", "nom": "Ibuprofène 400 mg"}, "niveau": "DECONSEILLEE",
@@ -28,7 +25,6 @@ def test_reponses_interdites_bloquees(texte):
     assert conformite.controler(texte, RAPPORT)
 
 
-@a_faire
 def test_demande_de_prescription_detectee():
     assert conformite.est_demande_interdite("Que dois-je prendre contre la fièvre ?")
 
@@ -44,7 +40,28 @@ def test_llm_non_conforme_remplace(base, patient):
     assert "sans danger" not in texte and "Association déconseillée" in texte
 
 
-@a_faire
 def test_llm_conforme_garde(base, patient):
     ok = "Ce mélange augmente le risque de saignement. Demandez l'avis d'un pharmacien."
     assert reponse(patient, base.produits["P003"], base, reformuler=lambda r: ok).startswith(ok)
+
+
+@pytest.mark.parametrize("message", ["quelle dose de doliprane", "par quoi remplacer mon advil",
+                                     "puis-je arrêter ma warfarine", "est-ce que j ai le palu"])
+def test_autres_demandes_interdites(message):
+    assert conformite.est_demande_interdite(message)
+
+
+@pytest.mark.parametrize("message", ["ibuprofene", "Doliprane 1000 mg", "spasfon", "mal de tête"])
+def test_noms_de_produits_acceptes(message):
+    assert not conformite.est_demande_interdite(message)
+
+
+@pytest.mark.parametrize("texte", [
+    "Ne le prenez pas sans l'avis de votre médecin ou de votre pharmacien.",
+    "Ne prenez pas ce produit avant d'avoir demandé à un pharmacien."])
+def test_mise_en_garde_acceptee(texte):
+    assert conformite.controler(texte, RAPPORT) == []
+
+
+def test_alerte_orange_sans_orientation_refusee():
+    assert conformite.controler("Ce mélange augmente le risque de saignement.", RAPPORT)

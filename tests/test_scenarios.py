@@ -130,7 +130,6 @@ def telegram(monkeypatch, tmp_path, base):
     return SimpleNamespace(envoyer=envoyer, profils=profils, pid=pseudonyme(42))
 
 
-@attend("D")
 def test_sc6_demande_de_prescription_refusee(telegram):
     telegram.profils.creer(telegram.pid)
     reponses = telegram.envoyer("texte", "Que dois-je prendre contre la fièvre ?")
