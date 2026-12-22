@@ -349,7 +349,12 @@ async def declarer_commandes(app):
 
 def main():
     load_dotenv()
-    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(declarer_commandes).build()
+    # Délais plus larges que ceux par défaut (5 s) : une connexion lente ou un réseau mobile
+    # en démonstration ne doit pas faire échouer l'envoi d'une réponse.
+    app = (Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"])
+           .connect_timeout(20).read_timeout(30).write_timeout(30).pool_timeout(20)
+           .get_updates_connect_timeout(20).get_updates_read_timeout(30)
+           .post_init(declarer_commandes).build())
     for f in (start, aide, menu, ajouter, retirer, allergie, situation, profil, supprimer):
         app.add_handler(CommandHandler(f.__name__, f))
     app.add_handler(CallbackQueryHandler(bouton))
