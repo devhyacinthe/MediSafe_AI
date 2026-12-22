@@ -1,12 +1,8 @@
-"""Lecture du nom du produit sur une photo de la boîte (lot B).
+"""Lire le nom et le principe actif sur une photo de médicament.
 
-À DÉVELOPPER (dossier, 5.3) : envoyer l'image à un modèle de vision, par une API compatible
-OpenAI (POST <adresse>/chat/completions, avec httpx.post).
-- Configuration : VISION_MODELE, VISION_BASE_URL, VISION_API_KEY ; à défaut d'adresse ou de
-  clé, reprendre LLM_BASE_URL et LLM_API_KEY.
-- Consigne stricte au modèle : uniquement le nom et le dosage, ou « ILLISIBLE ».
-- La photo reste en mémoire : ne jamais l'écrire sur disque.
-Vérifier : pytest tests/test_photo.py --runxfail
+La photo est envoyée en mémoire à un service de vision compatible OpenAI ; elle n'est
+jamais écrite sur disque. La configuration VISION_* est prioritaire, avec LLM_* en
+repli pour l'adresse et la clé API.
 """
 import base64
 import logging
@@ -45,11 +41,12 @@ def lire_nom(image: bytes):
                 "role": "system",
                 "content": (
                     "Read ONLY the information visibly printed on the medication packaging."
-                    "Do not infer missing details, assume anything, or hallucinate. Respond on exactly two lines:"
-                    "Name:" 
-                    "Active ingredient: <visible name(s), or UNKNOWN>'"
-                  "If no medication is recognizable, output ONLY 'UNREADABLE"
-                      ),
+                    " Do not infer missing details or hallucinate. If a medication is recognizable, "
+                    "respond on exactly two lines using this format:\n"
+                    "Name: <visible product name>\n"
+                    "Active ingredient: <visible ingredient(s), or UNKNOWN>\n"
+                    "If no medication is recognizable, respond only with UNREADABLE."
+                ),
             },
             {
                 "role": "user",
@@ -96,13 +93,22 @@ def lire_nom(image: bytes):
         return None
 
     contenu = contenu.strip()
-    if contenu.casefold() == "illisible":
+    if contenu.casefold() in {"illisible", "unreadable"}:
         return None
 
-    nom = _extraire_champ(contenu, ("Nom", "Nom du produit", "Médicament"))
+    nom = _extraire_champ(
+        contenu,
+        ("Nom", "Nom du produit", "Médicament", "Name", "Product name", "Medication"),
+    )
     principe_actif = _extraire_champ(
         contenu,
-        ("Principe actif", "Principes actifs", "Substance active"),
+        (
+            "Principe actif",
+            "Principes actifs",
+            "Substance active",
+            "Active ingredient",
+            "Active ingredients",
+        ),
     )
     if not nom or not principe_actif:
         logging.warning("Réponse de vision incomplète : nom ou principe actif manquant.")
