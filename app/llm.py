@@ -29,5 +29,39 @@ def _config():
 
 
 def reformuler(rapport):
-    """Renvoie le texte du LLM, ou None (non configuré ou en panne) : repli préétabli."""
-    return None
+    """Renvoie le texte reformulé par le LLM, ou None (absent, panne, délai, quota)."""
+    config = _config()
+    if config is None:
+        return None
+    adresse, cle, modele = config
+
+    # Le rapport seul : pas de profil, pas d'identifiant utilisateur (RM-12).
+    corps = {
+        "model": modele,
+        "messages": [
+            {"role": "system", "content": INSTRUCTION_SYSTEME},
+            {
+                "role": "user",
+                "content": "Rapport du moteur :\n"
+                + json.dumps(rapport, ensure_ascii=False),
+            },
+        ],
+        "temperature": 0.2,
+        "max_tokens": 1500,
+    }
+    try:
+        reponse = requests.post(
+            f"{adresse}/chat/completions",
+            headers={"Authorization": f"Bearer {cle}"},
+            json=corps,
+            timeout=DELAI_SECONDES,
+        )
+        if reponse.status_code != 200:  # dont 429 : quota atteint
+            return None
+        texte = reponse.json()["choices"][0]["message"]["content"]
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+    if not isinstance(texte, str) or not texte.strip():
+        return None
+    return texte.strip()
