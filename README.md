@@ -73,7 +73,7 @@ répond toujours « information insuffisante ». En tête de chaque fichier, la 
   "meta":    {"version": "2027.01.10", "date_mise_a_jour": "2027-01-10"},
   "sources": {"ANSM": {"libelle": "ANSM, Thésaurus des interactions", "url": "https://…"}},
   "substances": [{"dci": "ibuprofene", "nom": "Ibuprofène", "classe": "ains",
-                  "type": "MEDICAMENT", "documentee": true}],
+                  "classes": ["ains"], "type": "MEDICAMENT", "documentee": true}],
   "produits": [{"id": "P003", "nom": "Ibuprofène 400 mg", "substances": ["ibuprofene"],
                 "synonymes": ["advil", "brufen"], "dosage": "400 mg", "forme": "comprimé"}],
   "regles": [
