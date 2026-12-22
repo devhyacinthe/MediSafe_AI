@@ -2,8 +2,12 @@
 
 Bot Telegram qui vérifie si un médicament, un complément ou une plante présente un
 risque avec les traitements de l'utilisateur.
-**Le moteur de règles décide, le LLM reformule seulement.** Sans LLM, le bot reste
-utilisable : il envoie un message préétabli construit à partir du rapport du moteur.
+**Le moteur de règles décide des alertes.** Groq peut extraire le nom du médicament du
+texte, mais ne décide jamais des risques ou des conduites à tenir. Les réponses restent
+préétablies ; leur reformulation par un LLM n'est pas encore implémentée.
+Quand `LLM_API_KEY` est renseignée, le texte soumis pour identifier un médicament est
+transmis à Groq (modèle `qwen/qwen3.8-27b` par défaut) ; le résultat est ensuite recherché
+dans la base chargée. Sans clé, l'identification textuelle locale est utilisée.
 
 > ⚠️ Prototype académique. `app/donnees/base.json` part **vide** : le lot A la remplit
 > à partir de sources officielles. Tant qu'elle est vide, le bot ne reconnaît aucun
