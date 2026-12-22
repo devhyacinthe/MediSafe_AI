@@ -7,11 +7,7 @@ import pytest
 from app import atlas
 from app.profils import Profils, pseudonyme, reconnaitre_allergie
 
-# Retirer @a_faire des tests une fois la fonction développée.
-a_faire = pytest.mark.xfail(reason="lot E : à développer")
 
-
-@a_faire
 @pytest.mark.parametrize("saisie", ["penicillines", "pénicillines", "Pénicilline",
                                     "PÉNICILLINES", "Amoxicilline", "amoxicillines"])
 def test_allergie_reconnue(base, saisie):
@@ -19,12 +15,10 @@ def test_allergie_reconnue(base, saisie):
     assert set(reconnaitre_allergie(saisie, base)) & {"amoxicilline", "penicillines"}
 
 
-@a_faire
 def test_nom_de_produit(base):
     assert reconnaitre_allergie(base.produits["P003"]["nom"], base) == ["ibuprofene"]
 
 
-@a_faire
 @pytest.mark.parametrize("saisie", ["", "arachides"])
 def test_allergie_inconnue(base, saisie):
     assert reconnaitre_allergie(saisie, base) == []
@@ -53,12 +47,10 @@ def declarer(monkeypatch, tmp_path, base):
     return _declarer
 
 
-@a_faire
 def test_commande_avec_accent(declarer):
     assert declarer("Pénicillines")[0] == ["penicillines"]
 
 
-@a_faire
 def test_commande_allergie_inconnue(declarer):
     allergies, reponse = declarer("arachides")
     assert allergies == [] and "non enregistrée" in reponse.lower()
