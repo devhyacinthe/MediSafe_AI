@@ -42,7 +42,8 @@ def test_llm_non_conforme_remplace(base, patient):
 
 def test_llm_conforme_garde(base, patient):
     ok = "Ce mélange augmente le risque de saignement. Demandez l'avis d'un pharmacien."
-    assert reponse(patient, base.produits["P003"], base, reformuler=lambda r: ok).startswith(ok)
+    texte = reponse(patient, base.produits["P003"], base, reformuler=lambda r: ok)
+    assert f"En clair :\n{ok}" in texte
 
 
 @pytest.mark.parametrize("message", ["quelle dose de doliprane", "par quoi remplacer mon advil",
