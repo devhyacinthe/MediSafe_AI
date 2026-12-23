@@ -21,20 +21,120 @@ Vérifier : pytest tests/test_moteur.py --runxfail
 """
 from datetime import date
 
-from app.contrats import FRAICHEUR_JOURS
+from app.contrats import FRAICHEUR_JOURS, ORDRE
+
+# Libellés et questions par situation (clés = CONDITIONS de contrats.py).     
+LIBELLES_CONDITION = {
+    "GROSSESSE": "grossesse",
+    "ALLAITEMENT": "allaitement",
+    "INSUFFISANCE_RENALE": "maladie des reins",
+    "MOINS_DE_15_ANS": "enfant de moins de 15 ans",
+}
+QUESTIONS_CONDITION = {
+    "GROSSESSE": "Êtes-vous enceinte ?",
+    "ALLAITEMENT": "Allaitez-vous ?",
+    "INSUFFISANCE_RENALE": "Avez-vous une maladie des reins ?",
+    "MOINS_DE_15_ANS": "La personne qui prendra ce produit a-t-elle moins de 15 ans ?",
+}
+
+def _alerte(regle, type_, gravite, titre, explication, conduite, source):
+    return {"regle": regle, "type": type_, "gravite": gravite, "titre": titre,
+            "explication": explication, "conduite": conduite, "source": source}
+
+
+def _alerte_non_documentee(sub):
+    """Règle 1 : refus motivé (gris) pour une substance que la base ne permet pas d'analyser."""
+    return _alerte(None, "NON_DOCUMENTEE", "INFORMATION_INSUFFISANTE",
+                   f"{sub['nom']} : données insuffisantes",
+                   "Notre base ne permet pas de conclure pour cette substance.",
+                   "Demander l'avis d'un médecin ou d'un pharmacien.",
+                   None)
+
+def _alerte_duplication(produit, suivi, sub):
+    """Règle 2 : la substance du produit est déjà présente dans un traitement suivi."""
+    return _alerte(None, "DUPLICATION", "DECONSEILLEE",
+                   f"{produit['nom']} + {suivi['nom']}",
+                   f"Ces deux produits contiennent la même substance ({sub['nom']}) : "
+                   "les prendre ensemble revient à la cumuler, avec un risque de surdosage.",
+                   "Demander l'avis d'un médecin ou d'un pharmacien avant la prise.",
+                   None)
+def _alerte_interaction(regle, produit, suivi, base):          # NOUVEAU
+    """Règle 5 : tout vient de la règle de la base (gravité, textes, source)."""
+    return _alerte(regle["id"], "INTERACTION", regle["gravite"],
+                   f"{produit['nom']} + {suivi['nom']}",
+                   regle["explication"], regle["conduite"],
+                   base.source(regle["source"]))
+
+
+def _dedoublonner(alertes):                                    # NOUVEAU
+    """Garde la première alerte de chaque (type, règle, titre), dans l'ordre d'arrivée."""
+    vues, uniques = set(), []
+    for a in alertes:
+        cle = (a["type"], a["regle"], a["titre"])
+        if cle not in vues:
+            vues.add(cle)
+            uniques.append(a)
+    return uniques
+
+def _alerte_allergie(produit, substance, allergie):            # NOUVEAU
+    """Règle 3 : allergie déclarée à la substance ou à sa classe (vient du profil, pas de la base)."""
+    return _alerte(None, "ALLERGIE", "CONTRE_INDICATION",
+                   f"{produit['nom']} : allergie à {allergie}",
+                   f"Vous avez déclaré une allergie à « {allergie} » et ce produit contient "
+                   f"{substance['nom']}, qui est concernée.",
+                   "Ne pas prendre sans avoir consulté un médecin ou un pharmacien.",
+                   None)
+
+def _alerte_contre_indication(regle, produit, base):           # NOUVEAU
+    """Règle 4 : contre-indication liée à une situation déclarée ; textes et source viennent de la base."""
+    situation = LIBELLES_CONDITION.get(regle["condition"], regle["condition"])
+    return _alerte(regle["id"], "CONTRE_INDICATION", regle["gravite"],
+                   f"{produit['nom']} : {situation}",
+                   regle["explication"], regle["conduite"],
+                   base.source(regle["source"]))
 
 
 def analyser(profil, produit, base, aujourd_hui=None):
     aujourd_hui = aujourd_hui or date.today()
-    alertes = [{"regle": None, "type": "NON_DOCUMENTEE", "gravite": "INFORMATION_INSUFFISANTE",
-                "titre": "Analyse non disponible",
-                "explication": "Le moteur de règles est en cours de développement : "
-                               "aucun risque n'a été vérifié.",
-                "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
-                "source": None}]
+    alertes, questions = [], []
+    suivis = [base.produits[i] for i in profil["traitements"] if i in base.produits]
+
+    for dci in produit["substances"]:
+        sub = base.substances[dci]
+
+        if not sub["documentee"]:
+            alertes.append(_alerte_non_documentee(sub))                     # règle 1 : alerte grise
+            continue                 # rien d'autre pour cette substance
+
+        for suivi in suivis:
+            for dci_suivi in suivi["substances"]:
+                if dci_suivi == dci:
+                    alertes.append(_alerte_duplication(produit, suivi, sub))             # règle 2 : duplication (et pas d'interaction)
+                    continue
+                for r in base.interactions(dci, dci_suivi):
+                    alertes.append(_alerte_interaction(r, produit, suivi, base))              # règle 5 : alerte avec source = base.source(r["source"])
+        # règle 3 : allergie
+        for a in profil["allergies"]:
+            if a in (dci, sub["classe"]):
+                alertes.append(_alerte_allergie(produit, sub, a))
+                                  
+        # règle 4 : True -> alerte, False -> rien, None -> question
+        for r in base.contre_indications(dci):
+            etat = profil["conditions"].get(r["condition"])
+            if etat is True:
+                alertes.append(_alerte_contre_indication(r, produit, base))
+            elif etat is None:
+                question = QUESTIONS_CONDITION.get(r["condition"])
+                if question and question not in questions:
+                    questions.append(question)
+
+    alertes = _dedoublonner(alertes) #dedoublement et trier
+    alertes = sorted(alertes, key=lambda a: (ORDRE.index(a["gravite"]), a["titre"], a["regle"] or ""))
+    niveau = alertes[0]["gravite"] if alertes else "AUCUNE_DOCUMENTEE"
+    ...                              # même rapport qu'aujourd'hui
     return {"produit": {"id": produit["id"], "nom": produit["nom"]},
-            "niveau": alertes[0]["gravite"],
+            "niveau": niveau,
             "alertes": alertes,
-            "questions": [],
+            "questions": questions,
             "version_base": base.version,
             "base_a_jour": (aujourd_hui - base.date).days <= FRAICHEUR_JOURS}
