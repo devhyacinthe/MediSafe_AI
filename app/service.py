@@ -6,5 +6,7 @@ def reponse(profil, produit, base, reformuler=llm.reformuler):
     rapport = moteur.analyser(profil, produit, base)
     texte = reformuler(rapport)
     if texte is None or conformite.controler(texte, rapport):
-        texte = messages.message_preetabli(rapport)          # repli sûr
-    return f"{texte}\n\n{messages.pied(rapport)}"[:4000]      # limite Telegram : 4096
+        corps = messages.message_preetabli(rapport)            # repli sûr
+    else:
+        corps = messages.message_avec_llm(rapport, texte)      # alertes colorées + explication
+    return f"{corps}\n\n{messages.pied(rapport)}"[:4000]       # limite Telegram : 4096
