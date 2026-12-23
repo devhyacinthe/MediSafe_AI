@@ -34,6 +34,7 @@ python -m app.bot
 | `app/donnees/schema_base.json` | A | format du fichier de base (JSON Schema ; autocomplétion dans VS Code) |
 | `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
 | `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
+| `outils/back_office.html` | A | **formulaire** pour remplir `base.json` (ouvrir dans Chrome ou Edge, sans serveur) : ajouter substances, produits, règles, valider une règle |
 | `app/base.py` | A | lecture de la base, règles validées uniquement |
 | `app/chrono.py` | F | mesure du temps de réponse (SC-9) : `python -m app.chrono` |
 | `app/atlas.py` | F | publication de `base.json` sur MongoDB Atlas ; mode d'emploi : [docs/base_atlas.md](docs/base_atlas.md) |
