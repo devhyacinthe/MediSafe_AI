@@ -48,14 +48,23 @@ def valider(d):
         exige(s, ["dci", "nom", "classe", "type"], ou)
         if not isinstance(s.get("documentee"), bool):
             err.append(f"{ou} : « documentee » doit valoir true ou false")
-        if not CLE.match(s.get("dci", "")) or not CLE.match(s.get("classe", "")):
-            err.append(f"{ou} : dci et classe en minuscules, sans accents")
+        liste = s.get("classes")
+        if not isinstance(liste, list) or not liste:
+            err.append(f"{ou} : « classes » doit être une liste non vide")
+            liste = []
+        elif len(set(liste)) != len(liste):
+            err.append(f"{ou} : classe en double dans « classes »")
+        elif s.get("classe") not in liste:
+            err.append(f"{ou} : « classe » doit figurer dans « classes »")
+        if not all(isinstance(c, str) and CLE.match(c)
+                   for c in [s.get("dci", ""), s.get("classe", ""), *liste]):
+            err.append(f"{ou} : dci et classes en minuscules, sans accents")
         if s.get("type") not in TYPES_SUBSTANCE:
             err.append(f"{ou} : type inconnu {s.get('type')}")
         if s.get("dci") in dcis:
             err.append(f"{ou} : dci en double")
         dcis.add(s.get("dci"))
-        classes.add(s.get("classe"))
+        classes.update([s.get("classe"), *liste])
 
     ids = set()
     for p in d["produits"]:
@@ -79,6 +88,19 @@ def valider(d):
         elif e not in dcis:
             err.append(f"{ou} : substance inconnue « {e} »")
 
+    def niveaux_ok(r, ou):
+        n = r["niveaux"]
+        if not isinstance(n, list) or len(n) < 2:
+            err.append(f"{ou} : « niveaux » doit contenir au moins 2 niveaux")
+            return
+        for x in n:
+            if not isinstance(x, dict) or x.get("gravite") not in GRAVITES_REGLE or not x.get("si"):
+                err.append(f"{ou} : chaque niveau a une gravité connue et une condition « si »")
+                return
+        plus_grave = min((x["gravite"] for x in n), key=GRAVITES_REGLE.index)
+        if r.get("gravite") != plus_grave:
+            err.append(f"{ou} : « gravite » doit être la plus grave des niveaux ({plus_grave})")
+
     rids = set()
     for r in d["regles"]:
         ou = f"règle {r.get('id', '?')}"
@@ -99,6 +121,10 @@ def valider(d):
             else:
                 for e in el:
                     element_ok(e, ou)
+            if "page" in r and not (isinstance(r["page"], int) and r["page"] >= 1):
+                err.append(f"{ou} : « page » doit être un entier positif")
+            if "niveaux" in r:
+                niveaux_ok(r, ou)
         elif r.get("type") == "CONTRE_INDICATION":
             exige(r, ["element", "condition"], ou)
             element_ok(r.get("element", ""), ou)

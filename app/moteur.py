@@ -13,6 +13,9 @@ renvoyer AUCUNE_DOCUMENTEE tant que les risques ne sont pas réellement analysé
 4. contre-indication liée à une situation, ou question si elle n'est pas renseignée ;
 5. interaction avec chaque autre substance des traitements suivis.
 Puis trier les alertes de la plus grave à la moins grave et en déduire le niveau.
+Format v2 : une règle « classe:x » vise toute substance qui a x dans « classes » (déjà géré
+par base.vise). Si une règle a des « niveaux », sa « gravite » est la plus grave : garder
+cette gravité et citer les conditions « si » dans l'explication de l'alerte.
 Fonctions utiles de base.py : base.contre_indications, base.interactions, base.source.
 Vérifier : pytest tests/test_moteur.py --runxfail
 """

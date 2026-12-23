@@ -1,8 +1,8 @@
 # La base médicamenteuse et MongoDB Atlas
 
 ```
-base.json  ->  pull request relue  ->  fusion sur main  ->  tests  ->  Atlas  ->  bot
- (lot A)         (second membre)                         (automatique)        (au démarrage)
+base.json  ->  pull request relue  ->  develop  ->  main  ->  tests  ->  Atlas  ->  bot
+ (lot A)         (second membre)          (responsable)     (automatique)      (au démarrage)
 ```
 
 On n'écrit **jamais** directement dans Atlas : la prochaine publication remplace tout par le
@@ -19,18 +19,26 @@ Vous ne modifiez qu'un fichier, `app/donnees/base.json`. Ni code, ni compte Atla
 4. Contrôler : `python -m app.validation` doit afficher « conforme ».
 5. Envoyer et ouvrir une pull request ([guide Git](guide_git.md), étapes 3 et 4).
 
-Une fois la pull request fusionnée, Atlas est mis à jour automatiquement.
+La pull request va vers `develop`. Atlas est mis à jour automatiquement plus tard, quand le
+responsable fusionne `develop` sur `main`.
 
 ### Modèles à copier
 
-Les valeurs entre `<…>` sont à remplacer à partir de la source consultée.
+Les valeurs entre `<…>` sont à remplacer à partir de la source consultée. La base part
+vide : le premier produit est `P001`, la première règle `R001`. Pour voir des exemples
+complets, ouvrez `tests/donnees_test.json` (jeu fictif réservé aux tests, à ne pas copier
+dans la base).
 
 Substance, dans `"substances"` :
 
 ```json
-{"dci": "<minuscules sans accents>", "nom": "<Nom lisible>", "classe": "<famille>",
+{"dci": "<minuscules sans accents>", "nom": "<Nom lisible>", "classe": "<famille principale>",
+ "classes": ["<famille principale>", "<autre famille du Thésaurus>"],
  "type": "MEDICAMENT", "documentee": true}
 ```
+
+`classes` liste toutes les familles du Thésaurus qui contiennent la substance, dont
+`classe`. Une règle `classe:x` vise toutes les substances qui ont `x` dans `classes`.
 
 Produit, dans `"produits"` :
 
@@ -45,7 +53,16 @@ Interaction, dans `"regles"` :
 {"id": "R<numéro suivant>", "type": "INTERACTION", "elements": ["<dci>", "classe:<famille>"],
  "gravite": "<niveau>", "explication": "<risque, en français simple>",
  "conduite": "<orientation vers un médecin ou un pharmacien>",
- "source": "ANSM", "statut": "BROUILLON"}
+ "source": "ANSM", "page": <page du Thésaurus>, "statut": "BROUILLON"}
+```
+
+`page` est facultatif : il aide la relecture. Quand le Thésaurus donne plusieurs niveaux
+selon la dose, un antécédent ou l'indication, ajouter `niveaux` (au moins 2) et mettre dans
+`gravite` le plus grave :
+
+```json
+"niveaux": [{"gravite": "CONTRE_INDICATION", "si": "<condition, en français>"},
+            {"gravite": "DECONSEILLEE", "si": "<autre condition>"}]
 ```
 
 Contre-indication liée à une situation, dans `"regles"` :
@@ -80,15 +97,19 @@ Contre-indication liée à une situation, dans `"regles"` :
    |---|---|---|
    | `medisafe_publication` | `readWrite` | secret GitHub uniquement |
    | `medisafe_lecture` | `read` | `.env` de chaque membre |
+   | `medisafe_profils` | `readWrite` sur la base **`medisafe_profils`** seulement (Specific Privileges) | `.env` de la machine qui lance le bot (`MONGODB_PROFILS_URI`) |
 
 3. **Network Access** : autoriser `0.0.0.0/0`. Les adresses de GitHub Actions et des membres
-   changent ; l'accès repose donc sur les mots de passe. C'est acceptable ici car la base ne
-   contient aucune donnée personnelle : ne pas y mettre les profils des utilisateurs.
+   changent ; l'accès repose donc sur les mots de passe. C'est acceptable ici car c'est un prototype : la base
+   médicamenteuse est publique et les profils (base `medisafe_profils`) sont **fictifs**.
+   Ne jamais y enregistrer le profil d'un vrai patient.
 4. **Connect > Drivers > Python** : copier l'adresse `mongodb+srv://…` et y placer
    l'utilisateur et son mot de passe.
 5. Sur GitHub, **Settings > Secrets and variables > Actions** : créer le secret
    `MONGODB_URI_PUBLICATION` avec l'adresse de `medisafe_publication`.
-6. Dans son `.env` : `MONGODB_URI=` suivi de l'adresse de `medisafe_lecture`.
+6. Dans son `.env` : `MONGODB_URI=` suivi de l'adresse de `medisafe_lecture`. Sur la machine
+   qui lance le bot, ajouter aussi `MONGODB_PROFILS_URI=` suivi de l'adresse de
+   `medisafe_profils` (la base et la collection `profils` sont créées au premier profil).
 7. Vérifier la connexion : `python -m app.atlas comparer`. Au premier essai, tous les éléments
    sont marqués `+`, car Atlas est vide.
 8. Première publication : fusionner sur `main`, ou relancer le workflow `tests` de `main`.

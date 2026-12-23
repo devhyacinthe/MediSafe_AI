@@ -1,248 +1,3142 @@
 {
   "$schema": "./schema_base.json",
   "meta": {
-    "version": "2026.12.17-exemple",
-    "date_mise_a_jour": "2026-12-17",
-    "avertissement": "EXEMPLE PÉDAGOGIQUE non validé médicalement : il illustre le format et sert aux tests. Le lot A le remplace par la vraie base."
+    "version": "2026.12.22-pages-2-a-5",
+    "date_mise_a_jour": "2026-12-22",
+    "avertissement": "Extrait du Thésaurus ANSM (pages 2 à 5) : les autres interactions ne sont pas couvertes. Règles à relire avant validation."
   },
   "sources": {
     "ANSM": {
-      "libelle": "ANSM, Thésaurus des interactions médicamenteuses (extrait pédagogique)",
+      "libelle": "ANSM, Thésaurus des interactions médicamenteuses, août 2023",
       "url": "https://ansm.sante.fr/documents/reference/thesaurus-des-interactions-medicamenteuses-1"
-    },
-    "RCP": {
-      "libelle": "Résumé des caractéristiques du produit (extrait pédagogique)"
     }
   },
   "substances": [
     {
-      "dci": "warfarine",
-      "nom": "Warfarine",
-      "classe": "avk",
+      "dci": "abatacept",
+      "nom": "Abatacept",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "metformine",
-      "nom": "Metformine",
-      "classe": "biguanides",
+      "dci": "abiraterone",
+      "nom": "Abiratérone",
+      "classe": "medicaments a l origine d un hypogonadisme masculin",
+      "classes": [
+        "medicaments a l origine d un hypogonadisme masculin"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "ibuprofene",
-      "nom": "Ibuprofène",
-      "classe": "ains",
+      "dci": "abrocitinib",
+      "nom": "Abrocitinib",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "aceclofenac",
+      "nom": "Acéclofénac",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acenocoumarol",
+      "nom": "Acénocoumarol",
+      "classe": "antivitamines k",
+      "classes": [
+        "antivitamines k",
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acetazolamide",
+      "nom": "Acétazolamide",
+      "classe": "alcalinisants urinaires",
+      "classes": [
+        "alcalinisants urinaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acide acetohydroxamique",
+      "nom": "Acide acétohydroxamique",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
       "dci": "acide acetylsalicylique",
       "nom": "Acide acétylsalicylique",
-      "classe": "ains",
+      "classe": "antiagregants plaquettaires",
+      "classes": [
+        "antiagregants plaquettaires",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "paracetamol",
-      "nom": "Paracétamol",
-      "classe": "antalgiques",
+      "dci": "acide ascorbique",
+      "nom": "Acide ascorbique",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "amoxicilline",
-      "nom": "Amoxicilline",
-      "classe": "penicillines",
+      "dci": "acide cholique",
+      "nom": "Acide cholique",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "artemether",
-      "nom": "Artéméther",
-      "classe": "antipaludiques",
+      "dci": "acide clodronique",
+      "nom": "Acide clodronique",
+      "classe": "bisphosphonates",
+      "classes": [
+        "bisphosphonates",
+        "medicaments nephrotoxiques",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "lumefantrine",
-      "nom": "Luméfantrine",
-      "classe": "antipaludiques",
+      "dci": "acide folinique",
+      "nom": "Acide folinique",
+      "classe": "folates",
+      "classes": [
+        "folates"
+      ],
       "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "millepertuis",
-      "nom": "Millepertuis",
-      "classe": "plantes",
-      "type": "PLANTE",
+      "dci": "acide fusidique",
+      "nom": "Acide fusidique",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "ginkgo",
-      "nom": "Ginkgo",
-      "classe": "plantes",
+      "dci": "acide mefenamique",
+      "nom": "Acide méfénamique",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acide nicotinique",
+      "nom": "Acide nicotinique",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acide niflumique",
+      "nom": "Acide niflumique",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acide tiaprofenique",
+      "nom": "Acide tiaprofénique",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "acide valproique",
+      "nom": "Acide valproïque",
+      "classe": "valproique acide et par extrapolation valpromide",
+      "classes": [
+        "valproique acide et par extrapolation valpromide",
+        "anticonvulsivants metabolises"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "adalimumab",
+      "nom": "Adalimumab",
+      "classe": "anti tnf alpha",
+      "classes": [
+        "anti tnf alpha"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "alcool",
+      "nom": "Alcool",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
       "type": "COMPLEMENT",
+      "documentee": true
+    },
+    {
+      "dci": "alminoprofene",
+      "nom": "Alminoprofène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "altizide",
+      "nom": "Altizide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "amiloride",
+      "nom": "Amiloride",
+      "classe": "diuretiques epargneurs de potassium seuls ou associes",
+      "classes": [
+        "diuretiques epargneurs de potassium seuls ou associes",
+        "diuretiques",
+        "hyponatremiants",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "apalutamide",
+      "nom": "Apalutamide",
+      "classe": "inducteurs enzymatiques puissants",
+      "classes": [
+        "inducteurs enzymatiques puissants",
+        "medicaments a l origine d un hypogonadisme masculin",
+        "inducteurs enzymatiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "apixaban",
+      "nom": "Apixaban",
+      "classe": "anticoagulants oraux",
+      "classes": [
+        "anticoagulants oraux",
+        "substrats a risque du cyp3a4"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "atorvastatine",
+      "nom": "Atorvastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires",
+        "substrats a risque du cyp3a4"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "azilsartan",
+      "nom": "Azilsartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "bcg",
+      "nom": "Vaccin BCG",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "benazepril",
+      "nom": "Bénazépril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "bendroflumethiazide",
+      "nom": "Bendrofluméthiazide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "betamethasone",
+      "nom": "Bétaméthasone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "glucocorticoides par voie intra articulaire et metabolises",
+        "corticoides voie intra articulaire",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "budesonide",
+      "nom": "Budésonide",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides metabolises notamment inhales",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "bumetanide",
+      "nom": "Bumétanide",
+      "classe": "diuretiques de l anse",
+      "classes": [
+        "diuretiques de l anse",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "medicaments ototoxiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "candesartan cilexetil",
+      "nom": "Candésartan cilexétil",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "canrenoate de potassium",
+      "nom": "Canrénoate de potassium",
+      "classe": "diuretiques epargneurs de potassium seuls ou associes",
+      "classes": [
+        "diuretiques epargneurs de potassium seuls ou associes",
+        "diuretiques",
+        "hyponatremiants",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "capecitabine",
+      "nom": "Capécitabine",
+      "classe": "fluorouracile et par extrapolation autres fluoropyrimidines",
+      "classes": [
+        "fluorouracile et par extrapolation autres fluoropyrimidines",
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "captopril",
+      "nom": "Captopril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "carbamazepine",
+      "nom": "Carbamazépine",
+      "classe": "inducteurs enzymatiques puissants",
+      "classes": [
+        "inducteurs enzymatiques puissants",
+        "inducteurs enzymatiques",
+        "hyponatremiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "celecoxib",
+      "nom": "Célécoxib",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "certolizumab",
+      "nom": "Certolizumab",
+      "classe": "anti tnf alpha",
+      "classes": [
+        "anti tnf alpha"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "chlortalidone",
+      "nom": "Chlortalidone",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "cicletanine",
+      "nom": "Ciclétanine",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ciclosporine",
+      "nom": "Ciclosporine",
+      "classe": "immunosuppresseurs",
+      "classes": [
+        "immunosuppresseurs",
+        "medicaments a l origine d atteintes musculaires",
+        "medicaments nephrotoxiques",
+        "substrats a risque du cyp3a4",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "cilazapril",
+      "nom": "Cilazapril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "clopamide",
+      "nom": "Clopamide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "clopidogrel",
+      "nom": "Clopidogrel",
+      "classe": "antiagregants plaquettaires",
+      "classes": [
+        "antiagregants plaquettaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "cortisone",
+      "nom": "Cortisone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "cortivazol",
+      "nom": "Cortivazol",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides",
+        "hypokaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "dabigatran",
+      "nom": "Dabigatran",
+      "classe": "anticoagulants oraux",
+      "classes": [
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "dalteparine sodique",
+      "nom": "Daltéparine sodique",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "danaparoide sodique",
+      "nom": "Danaparoïde sodique",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "deferasirox",
+      "nom": "Déférasirox",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "deferiprone",
+      "nom": "Défériprone",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "deferoxamine",
+      "nom": "Déféroxamine",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "dexamethasone",
+      "nom": "Dexaméthasone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "glucocorticoides par voie intra articulaire et metabolises",
+        "corticoides voie intra articulaire",
+        "corticoides metabolises notamment inhales",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "dexketoprofene trometamol",
+      "nom": "Dexkétoprofène trométamol",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "diclofenac",
+      "nom": "Diclofénac",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "edoxaban",
+      "nom": "Édoxaban",
+      "classe": "anticoagulants oraux",
+      "classes": [
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "enalapril",
+      "nom": "Énalapril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "enoxaparine",
+      "nom": "Énoxaparine",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "enzalutamide",
+      "nom": "Enzalutamide",
+      "classe": "inducteurs enzymatiques puissants",
+      "classes": [
+        "inducteurs enzymatiques puissants",
+        "medicaments a l origine d un hypogonadisme masculin",
+        "inducteurs enzymatiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "eplerenone",
+      "nom": "Éplérénone",
+      "classe": "diuretiques epargneurs de potassium seuls ou associes",
+      "classes": [
+        "diuretiques epargneurs de potassium seuls ou associes",
+        "diuretiques",
+        "hyponatremiants",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "eprosartan",
+      "nom": "Éprosartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "estramustine",
+      "nom": "Estramustine",
+      "classe": "cytotoxiques",
+      "classes": [
+        "cytotoxiques",
+        "medicaments bradykinine et angio oedeme"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "etanercept",
+      "nom": "Étanercept",
+      "classe": "anti tnf alpha",
+      "classes": [
+        "anti tnf alpha"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "etodolac",
+      "nom": "Etodolac",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "etoricoxib",
+      "nom": "Étoricoxib",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fenoprofene",
+      "nom": "Fénoprofène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
       "documentee": true
     },
     {
       "dci": "fer",
       "nom": "Fer",
-      "classe": "mineraux",
-      "type": "COMPLEMENT",
+      "classe": "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants",
+      "classes": [
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
       "documentee": true
     },
     {
-      "dci": "moringa",
-      "nom": "Moringa",
-      "classe": "plantes",
-      "type": "PLANTE",
-      "documentee": false
+      "dci": "fluconazole",
+      "nom": "Fluconazole",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fluindione",
+      "nom": "Fluindione",
+      "classe": "antivitamines k",
+      "classes": [
+        "antivitamines k",
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fluorouracile",
+      "nom": "Fluorouracile",
+      "classe": "fluorouracile et par extrapolation autres fluoropyrimidines",
+      "classes": [
+        "fluorouracile et par extrapolation autres fluoropyrimidines",
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "flurbiprofene",
+      "nom": "Flurbiprofène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fluvastatine",
+      "nom": "Fluvastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fluvoxamine",
+      "nom": "Fluvoxamine",
+      "classe": "inhibiteurs selectifs de la recapture de la serotonine",
+      "classes": [
+        "inhibiteurs selectifs de la recapture de la serotonine",
+        "medicaments a l origine d un syndrome serotoninergique",
+        "hyponatremiants",
+        "medicaments abaissant le seuil epileptogene"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fondaparinux",
+      "nom": "Fondaparinux",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fosinopril",
+      "nom": "Fosinopril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "fosphenytoine",
+      "nom": "Fosphénytoïne",
+      "classe": "phenytoine et par extrapolation fosphenytoine",
+      "classes": [
+        "phenytoine et par extrapolation fosphenytoine",
+        "inducteurs enzymatiques puissants",
+        "anticonvulsivants metabolises",
+        "inducteurs enzymatiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "furosemide",
+      "nom": "Furosémide",
+      "classe": "diuretiques de l anse",
+      "classes": [
+        "diuretiques de l anse",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "medicaments ototoxiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "gimeracil",
+      "nom": "Giméracil",
+      "classe": "fluorouracile et par extrapolation autres fluoropyrimidines",
+      "classes": [
+        "fluorouracile et par extrapolation autres fluoropyrimidines",
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "golimumab",
+      "nom": "Golimumab",
+      "classe": "anti tnf alpha",
+      "classes": [
+        "anti tnf alpha"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "heparine calcique",
+      "nom": "Héparine calcique",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "heparine sodique",
+      "nom": "Héparine sodique",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "hydrochlorothiazide",
+      "nom": "Hydrochlorothiazide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ibuprofene",
+      "nom": "Ibuprofène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "indapamide",
+      "nom": "Indapamide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "indometacine",
+      "nom": "Indométacine",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "infliximab",
+      "nom": "Infliximab",
+      "classe": "anti tnf alpha",
+      "classes": [
+        "anti tnf alpha"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "irbesartan",
+      "nom": "Irbésartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ketoprofene",
+      "nom": "Kétoprofène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "lisinopril",
+      "nom": "Lisinopril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "lithium",
+      "nom": "Lithium",
+      "classe": "medicaments a l origine d un syndrome serotoninergique",
+      "classes": [
+        "medicaments a l origine d un syndrome serotoninergique"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "losartan",
+      "nom": "Losartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "meloxicam",
+      "nom": "Méloxicam",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "methotrexate",
+      "nom": "Méthotrexate",
+      "classe": "cytotoxiques",
+      "classes": [
+        "cytotoxiques",
+        "medicaments nephrotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "methyclothiazide",
+      "nom": "Méthyclothiazide",
+      "classe": "diuretiques thiazidiques et apparentes",
+      "classes": [
+        "diuretiques thiazidiques et apparentes",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "methylprednisolone",
+      "nom": "Méthylprednisolone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "glucocorticoides par voie intra articulaire et metabolises",
+        "corticoides voie intra articulaire",
+        "corticoides metabolises notamment inhales",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "metoprolol",
+      "nom": "Métoprolol",
+      "classe": "beta bloquants sauf esmolol et sotalol y compris collyres",
+      "classes": [
+        "beta bloquants sauf esmolol et sotalol y compris collyres",
+        "beta bloquants dans l insuffisance cardiaque",
+        "beta bloquants sauf esmolol y compris collyres",
+        "bradycardisants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "moexipril",
+      "nom": "Moexipril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "morniflumate",
+      "nom": "Morniflumate",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "nabumetone",
+      "nom": "Nabumetone",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "nadroparine calcique",
+      "nom": "Nadroparine calcique",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "naproxene",
+      "nom": "Naproxène",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "nicorandil",
+      "nom": "Nicorandil",
+      "classe": "derives nitres et apparentes",
+      "classes": [
+        "derives nitres et apparentes",
+        "medicaments a l origine d une hypotension orthostatique"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "nimesulide",
+      "nom": "Nimésulide",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "olmesartan",
+      "nom": "Olmésartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ombitasvir",
+      "nom": "Ombitasvir",
+      "classe": "ombitasvir paritaprevir",
+      "classes": [
+        "ombitasvir paritaprevir"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "oteracil",
+      "nom": "Otéracil",
+      "classe": "fluorouracile et par extrapolation autres fluoropyrimidines",
+      "classes": [
+        "fluorouracile et par extrapolation autres fluoropyrimidines",
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "parecoxib",
+      "nom": "Parécoxib",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "paritaprevir",
+      "nom": "Paritaprévir",
+      "classe": "ombitasvir paritaprevir",
+      "classes": [
+        "ombitasvir paritaprevir"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "pemetrexed",
+      "nom": "Pemetrexed",
+      "classe": "cytotoxiques",
+      "classes": [
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "perindopril",
+      "nom": "Périndopril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments a l origine d une hypotension orthostatique",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "phenindione",
+      "nom": "Phénindione",
+      "classe": "anticoagulants oraux",
+      "classes": [
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "phenobarbital",
+      "nom": "Phénobarbital",
+      "classe": "barbituriques",
+      "classes": [
+        "barbituriques",
+        "phenobarbital et par extrapolation primidone",
+        "inducteurs enzymatiques puissants",
+        "anticonvulsivants metabolises",
+        "inducteurs enzymatiques",
+        "medicaments sedatifs"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "phenytoine",
+      "nom": "Phénytoïne",
+      "classe": "phenytoine et par extrapolation fosphenytoine",
+      "classes": [
+        "phenytoine et par extrapolation fosphenytoine",
+        "inducteurs enzymatiques puissants",
+        "anticonvulsivants metabolises",
+        "inducteurs enzymatiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "piretanide",
+      "nom": "Pirétanide",
+      "classe": "diuretiques de l anse",
+      "classes": [
+        "diuretiques de l anse",
+        "diuretiques hypokaliemiants",
+        "diuretiques",
+        "medicaments ototoxiques",
+        "hyponatremiants",
+        "hypokaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "piroxicam",
+      "nom": "Piroxicam",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "pitavastatine",
+      "nom": "Pitavastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "pravastatine",
+      "nom": "Pravastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "prednisolone",
+      "nom": "Prednisolone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides voie intra articulaire",
+        "corticoides metabolises notamment inhales",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "prednisone",
+      "nom": "Prednisone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides metabolises notamment inhales",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "primidone",
+      "nom": "Primidone",
+      "classe": "barbituriques",
+      "classes": [
+        "barbituriques",
+        "phenobarbital et par extrapolation primidone",
+        "inducteurs enzymatiques puissants",
+        "anticonvulsivants metabolises",
+        "inducteurs enzymatiques",
+        "medicaments sedatifs"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "probenecide",
+      "nom": "Probénécide",
+      "classe": "sans classe",
+      "classes": [
+        "sans classe"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "propafenone",
+      "nom": "Propafénone",
+      "classe": "antiarythmiques",
+      "classes": [
+        "antiarythmiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "quinapril",
+      "nom": "Quinapril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ramipril",
+      "nom": "Ramipril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "reviparine",
+      "nom": "Réviparine",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "rifampicine",
+      "nom": "Rifampicine",
+      "classe": "inducteurs enzymatiques",
+      "classes": [
+        "inducteurs enzymatiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "rivaroxaban",
+      "nom": "Rivaroxaban",
+      "classe": "anticoagulants oraux",
+      "classes": [
+        "anticoagulants oraux",
+        "substrats a risque du cyp3a4"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "rofecoxib",
+      "nom": "Rofécoxib",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "rosuvastatine",
+      "nom": "Rosuvastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "rotavirus",
+      "nom": "Vaccin rotavirus",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "simvastatine",
+      "nom": "Simvastatine",
+      "classe": "inhibiteurs de l hmg coa reductase statines",
+      "classes": [
+        "inhibiteurs de l hmg coa reductase statines",
+        "medicaments a l origine d atteintes musculaires",
+        "substrats a risque du cyp3a4"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "spironolactone",
+      "nom": "Spironolactone",
+      "classe": "diuretiques epargneurs de potassium seuls ou associes",
+      "classes": [
+        "diuretiques epargneurs de potassium seuls ou associes",
+        "diuretiques",
+        "hyponatremiants",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "sulindac",
+      "nom": "Sulindac",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "tegafur",
+      "nom": "Tégafur",
+      "classe": "fluorouracile et par extrapolation autres fluoropyrimidines",
+      "classes": [
+        "fluorouracile et par extrapolation autres fluoropyrimidines",
+        "cytotoxiques"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "telmisartan",
+      "nom": "Telmisartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "tenoxicam",
+      "nom": "Ténoxicam",
+      "classe": "anti inflammatoires non steroidiens",
+      "classes": [
+        "anti inflammatoires non steroidiens",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "tetracosactide",
+      "nom": "Tétracosactide",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "corticoides",
+        "hypokaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ticagrelor",
+      "nom": "Ticagrelor",
+      "classe": "antiagregants plaquettaires",
+      "classes": [
+        "antiagregants plaquettaires",
+        "substrats a risque du cyp3a4"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "ticlopidine",
+      "nom": "Ticlopidine",
+      "classe": "antiagregants plaquettaires",
+      "classes": [
+        "antiagregants plaquettaires"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "tinzaparine",
+      "nom": "Tinzaparine",
+      "classe": "heparines",
+      "classes": [
+        "heparines",
+        "heparines doses curatives et ou sujet age",
+        "heparines doses preventives",
+        "hyperkaliemiants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "trandolapril",
+      "nom": "Trandolapril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "triamcinolone",
+      "nom": "Triamcinolone",
+      "classe": "glucocorticoides sauf hydrocortisone",
+      "classes": [
+        "glucocorticoides sauf hydrocortisone",
+        "glucocorticoides par voie intra articulaire et metabolises",
+        "corticoides voie intra articulaire",
+        "corticoides metabolises notamment inhales",
+        "corticoides",
+        "hypokaliemiants",
+        "substances a absorption reduite par les topiques gastro intestinaux antiacides et adsorbants"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "triamterene",
+      "nom": "Triamtérène",
+      "classe": "diuretiques epargneurs de potassium seuls ou associes",
+      "classes": [
+        "diuretiques epargneurs de potassium seuls ou associes",
+        "diuretiques",
+        "hyponatremiants",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "valpromide",
+      "nom": "Valpromide",
+      "classe": "valproique acide et par extrapolation valpromide",
+      "classes": [
+        "valproique acide et par extrapolation valpromide",
+        "anticonvulsivants metabolises"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "valsartan",
+      "nom": "Valsartan",
+      "classe": "antagonistes des recepteurs de l angiotensine ii",
+      "classes": [
+        "antagonistes des recepteurs de l angiotensine ii",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus de la fievre jaune",
+      "nom": "Vaccin fièvre jaune",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus de la rougeole",
+      "nom": "Vaccin rougeole",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus des oreillons",
+      "nom": "Vaccin oreillons",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus rubeoleux",
+      "nom": "Vaccin rubéole",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus varicelle zona",
+      "nom": "Vaccin varicelle-zona",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "virus vivant attenue de la grippe",
+      "nom": "Vaccin grippe vivant atténué",
+      "classe": "vaccins vivants attenues",
+      "classes": [
+        "vaccins vivants attenues"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "warfarine",
+      "nom": "Warfarine",
+      "classe": "antivitamines k",
+      "classes": [
+        "antivitamines k",
+        "anticoagulants oraux"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
+    },
+    {
+      "dci": "zofenopril",
+      "nom": "Zofénopril",
+      "classe": "inhibiteurs de l enzyme de conversion",
+      "classes": [
+        "inhibiteurs de l enzyme de conversion",
+        "medicaments bradykinine et angio oedeme",
+        "hyperkaliemiants",
+        "antihypertenseurs sauf alpha bloquants",
+        "medicaments abaissant la pression arterielle"
+      ],
+      "type": "MEDICAMENT",
+      "documentee": true
     }
   ],
   "produits": [
     {
       "id": "P001",
-      "nom": "Coumadine 5 mg",
+      "nom": "Abatacept",
       "substances": [
-        "warfarine"
+        "abatacept"
       ],
-      "synonymes": [
-        "coumadine",
-        "warfarine"
-      ],
-      "dosage": "5 mg",
-      "forme": "comprimé"
+      "synonymes": []
     },
     {
       "id": "P002",
-      "nom": "Glucophage 500 mg",
+      "nom": "Abiratérone",
       "substances": [
-        "metformine"
+        "abiraterone"
       ],
-      "synonymes": [
-        "glucophage",
-        "metformine",
-        "metformin"
-      ],
-      "dosage": "500 mg",
-      "forme": "comprimé"
+      "synonymes": []
     },
     {
       "id": "P003",
-      "nom": "Ibuprofène 400 mg",
+      "nom": "Abrocitinib",
       "substances": [
-        "ibuprofene"
+        "abrocitinib"
       ],
-      "synonymes": [
-        "ibuprofene",
-        "advil",
-        "brufen",
-        "ibuprofen"
-      ],
-      "dosage": "400 mg",
-      "forme": "comprimé"
+      "synonymes": []
     },
     {
       "id": "P004",
-      "nom": "Aspirine 500 mg",
+      "nom": "Acéclofénac",
+      "substances": [
+        "aceclofenac"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P005",
+      "nom": "Acénocoumarol",
+      "substances": [
+        "acenocoumarol"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P006",
+      "nom": "Acétazolamide",
+      "substances": [
+        "acetazolamide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P007",
+      "nom": "Acide acétohydroxamique",
+      "substances": [
+        "acide acetohydroxamique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P008",
+      "nom": "Acide acétylsalicylique",
       "substances": [
         "acide acetylsalicylique"
       ],
       "synonymes": [
-        "aspirine",
-        "aspegic"
-      ],
-      "dosage": "500 mg",
-      "forme": "comprimé"
-    },
-    {
-      "id": "P005",
-      "nom": "Doliprane 1000 mg",
-      "substances": [
-        "paracetamol"
-      ],
-      "synonymes": [
-        "doliprane",
-        "paracetamol",
-        "efferalgan",
-        "dafalgan"
-      ],
-      "dosage": "1000 mg",
-      "forme": "comprimé"
-    },
-    {
-      "id": "P006",
-      "nom": "Amoxicilline 500 mg",
-      "substances": [
-        "amoxicilline"
-      ],
-      "synonymes": [
-        "amoxicilline",
-        "clamoxyl",
-        "amoxil"
-      ],
-      "dosage": "500 mg",
-      "forme": "gélule"
-    },
-    {
-      "id": "P007",
-      "nom": "Coartem 20/120 mg",
-      "substances": [
-        "artemether",
-        "lumefantrine"
-      ],
-      "synonymes": [
-        "coartem",
-        "artemether lumefantrine"
-      ],
-      "dosage": "20/120 mg",
-      "forme": "comprimé"
-    },
-    {
-      "id": "P008",
-      "nom": "Millepertuis (plante)",
-      "substances": [
-        "millepertuis"
-      ],
-      "synonymes": [
-        "millepertuis",
-        "hypericum"
+        "Aspirine"
       ]
     },
     {
       "id": "P009",
-      "nom": "Ginkgo biloba (complément)",
+      "nom": "Acide ascorbique",
       "substances": [
-        "ginkgo"
+        "acide ascorbique"
       ],
       "synonymes": [
-        "ginkgo",
-        "ginkgo biloba"
+        "Vitamine C"
       ]
     },
     {
       "id": "P010",
-      "nom": "Fer (complément)",
+      "nom": "Acide cholique",
       "substances": [
-        "fer"
+        "acide cholique"
       ],
-      "synonymes": [
-        "fer",
-        "tardyferon",
-        "fumafer"
-      ]
+      "synonymes": []
     },
     {
       "id": "P011",
-      "nom": "Moringa (plante)",
+      "nom": "Acide clodronique",
       "substances": [
-        "moringa"
+        "acide clodronique"
       ],
-      "synonymes": [
-        "moringa",
-        "moringa oleifera"
-      ]
+      "synonymes": []
+    },
+    {
+      "id": "P012",
+      "nom": "Acide folinique",
+      "substances": [
+        "acide folinique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P013",
+      "nom": "Acide fusidique",
+      "substances": [
+        "acide fusidique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P014",
+      "nom": "Acide méfénamique",
+      "substances": [
+        "acide mefenamique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P015",
+      "nom": "Acide nicotinique",
+      "substances": [
+        "acide nicotinique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P016",
+      "nom": "Acide niflumique",
+      "substances": [
+        "acide niflumique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P017",
+      "nom": "Acide tiaprofénique",
+      "substances": [
+        "acide tiaprofenique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P018",
+      "nom": "Acide valproïque",
+      "substances": [
+        "acide valproique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P019",
+      "nom": "Adalimumab",
+      "substances": [
+        "adalimumab"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P020",
+      "nom": "Alcool",
+      "substances": [
+        "alcool"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P021",
+      "nom": "Alminoprofène",
+      "substances": [
+        "alminoprofene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P022",
+      "nom": "Altizide",
+      "substances": [
+        "altizide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P023",
+      "nom": "Amiloride",
+      "substances": [
+        "amiloride"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P024",
+      "nom": "Apalutamide",
+      "substances": [
+        "apalutamide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P025",
+      "nom": "Apixaban",
+      "substances": [
+        "apixaban"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P026",
+      "nom": "Atorvastatine",
+      "substances": [
+        "atorvastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P027",
+      "nom": "Azilsartan",
+      "substances": [
+        "azilsartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P028",
+      "nom": "Vaccin BCG",
+      "substances": [
+        "bcg"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P029",
+      "nom": "Bénazépril",
+      "substances": [
+        "benazepril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P030",
+      "nom": "Bendrofluméthiazide",
+      "substances": [
+        "bendroflumethiazide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P031",
+      "nom": "Bétaméthasone",
+      "substances": [
+        "betamethasone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P032",
+      "nom": "Budésonide",
+      "substances": [
+        "budesonide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P033",
+      "nom": "Bumétanide",
+      "substances": [
+        "bumetanide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P034",
+      "nom": "Candésartan cilexétil",
+      "substances": [
+        "candesartan cilexetil"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P035",
+      "nom": "Canrénoate de potassium",
+      "substances": [
+        "canrenoate de potassium"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P036",
+      "nom": "Capécitabine",
+      "substances": [
+        "capecitabine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P037",
+      "nom": "Captopril",
+      "substances": [
+        "captopril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P038",
+      "nom": "Carbamazépine",
+      "substances": [
+        "carbamazepine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P039",
+      "nom": "Célécoxib",
+      "substances": [
+        "celecoxib"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P040",
+      "nom": "Certolizumab",
+      "substances": [
+        "certolizumab"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P041",
+      "nom": "Chlortalidone",
+      "substances": [
+        "chlortalidone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P042",
+      "nom": "Ciclétanine",
+      "substances": [
+        "cicletanine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P043",
+      "nom": "Ciclosporine",
+      "substances": [
+        "ciclosporine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P044",
+      "nom": "Cilazapril",
+      "substances": [
+        "cilazapril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P045",
+      "nom": "Clopamide",
+      "substances": [
+        "clopamide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P046",
+      "nom": "Clopidogrel",
+      "substances": [
+        "clopidogrel"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P047",
+      "nom": "Cortisone",
+      "substances": [
+        "cortisone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P048",
+      "nom": "Cortivazol",
+      "substances": [
+        "cortivazol"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P049",
+      "nom": "Dabigatran",
+      "substances": [
+        "dabigatran"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P050",
+      "nom": "Daltéparine sodique",
+      "substances": [
+        "dalteparine sodique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P051",
+      "nom": "Danaparoïde sodique",
+      "substances": [
+        "danaparoide sodique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P052",
+      "nom": "Déférasirox",
+      "substances": [
+        "deferasirox"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P053",
+      "nom": "Défériprone",
+      "substances": [
+        "deferiprone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P054",
+      "nom": "Déféroxamine",
+      "substances": [
+        "deferoxamine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P055",
+      "nom": "Dexaméthasone",
+      "substances": [
+        "dexamethasone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P056",
+      "nom": "Dexkétoprofène trométamol",
+      "substances": [
+        "dexketoprofene trometamol"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P057",
+      "nom": "Diclofénac",
+      "substances": [
+        "diclofenac"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P058",
+      "nom": "Édoxaban",
+      "substances": [
+        "edoxaban"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P059",
+      "nom": "Énalapril",
+      "substances": [
+        "enalapril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P060",
+      "nom": "Énoxaparine",
+      "substances": [
+        "enoxaparine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P061",
+      "nom": "Enzalutamide",
+      "substances": [
+        "enzalutamide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P062",
+      "nom": "Éplérénone",
+      "substances": [
+        "eplerenone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P063",
+      "nom": "Éprosartan",
+      "substances": [
+        "eprosartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P064",
+      "nom": "Estramustine",
+      "substances": [
+        "estramustine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P065",
+      "nom": "Étanercept",
+      "substances": [
+        "etanercept"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P066",
+      "nom": "Etodolac",
+      "substances": [
+        "etodolac"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P067",
+      "nom": "Étoricoxib",
+      "substances": [
+        "etoricoxib"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P068",
+      "nom": "Fénoprofène",
+      "substances": [
+        "fenoprofene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P069",
+      "nom": "Fer",
+      "substances": [
+        "fer"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P070",
+      "nom": "Fluconazole",
+      "substances": [
+        "fluconazole"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P071",
+      "nom": "Fluindione",
+      "substances": [
+        "fluindione"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P072",
+      "nom": "Fluorouracile",
+      "substances": [
+        "fluorouracile"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P073",
+      "nom": "Flurbiprofène",
+      "substances": [
+        "flurbiprofene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P074",
+      "nom": "Fluvastatine",
+      "substances": [
+        "fluvastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P075",
+      "nom": "Fluvoxamine",
+      "substances": [
+        "fluvoxamine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P076",
+      "nom": "Fondaparinux",
+      "substances": [
+        "fondaparinux"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P077",
+      "nom": "Fosinopril",
+      "substances": [
+        "fosinopril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P078",
+      "nom": "Fosphénytoïne",
+      "substances": [
+        "fosphenytoine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P079",
+      "nom": "Furosémide",
+      "substances": [
+        "furosemide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P080",
+      "nom": "Giméracil",
+      "substances": [
+        "gimeracil"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P081",
+      "nom": "Golimumab",
+      "substances": [
+        "golimumab"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P082",
+      "nom": "Héparine calcique",
+      "substances": [
+        "heparine calcique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P083",
+      "nom": "Héparine sodique",
+      "substances": [
+        "heparine sodique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P084",
+      "nom": "Hydrochlorothiazide",
+      "substances": [
+        "hydrochlorothiazide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P085",
+      "nom": "Ibuprofène",
+      "substances": [
+        "ibuprofene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P086",
+      "nom": "Indapamide",
+      "substances": [
+        "indapamide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P087",
+      "nom": "Indométacine",
+      "substances": [
+        "indometacine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P088",
+      "nom": "Infliximab",
+      "substances": [
+        "infliximab"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P089",
+      "nom": "Irbésartan",
+      "substances": [
+        "irbesartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P090",
+      "nom": "Kétoprofène",
+      "substances": [
+        "ketoprofene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P091",
+      "nom": "Lisinopril",
+      "substances": [
+        "lisinopril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P092",
+      "nom": "Lithium",
+      "substances": [
+        "lithium"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P093",
+      "nom": "Losartan",
+      "substances": [
+        "losartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P094",
+      "nom": "Méloxicam",
+      "substances": [
+        "meloxicam"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P095",
+      "nom": "Méthotrexate",
+      "substances": [
+        "methotrexate"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P096",
+      "nom": "Méthyclothiazide",
+      "substances": [
+        "methyclothiazide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P097",
+      "nom": "Méthylprednisolone",
+      "substances": [
+        "methylprednisolone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P098",
+      "nom": "Métoprolol",
+      "substances": [
+        "metoprolol"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P099",
+      "nom": "Moexipril",
+      "substances": [
+        "moexipril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P100",
+      "nom": "Morniflumate",
+      "substances": [
+        "morniflumate"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P101",
+      "nom": "Nabumetone",
+      "substances": [
+        "nabumetone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P102",
+      "nom": "Nadroparine calcique",
+      "substances": [
+        "nadroparine calcique"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P103",
+      "nom": "Naproxène",
+      "substances": [
+        "naproxene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P104",
+      "nom": "Nicorandil",
+      "substances": [
+        "nicorandil"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P105",
+      "nom": "Nimésulide",
+      "substances": [
+        "nimesulide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P106",
+      "nom": "Olmésartan",
+      "substances": [
+        "olmesartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P107",
+      "nom": "Ombitasvir",
+      "substances": [
+        "ombitasvir"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P108",
+      "nom": "Otéracil",
+      "substances": [
+        "oteracil"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P109",
+      "nom": "Parécoxib",
+      "substances": [
+        "parecoxib"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P110",
+      "nom": "Paritaprévir",
+      "substances": [
+        "paritaprevir"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P111",
+      "nom": "Pemetrexed",
+      "substances": [
+        "pemetrexed"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P112",
+      "nom": "Périndopril",
+      "substances": [
+        "perindopril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P113",
+      "nom": "Phénindione",
+      "substances": [
+        "phenindione"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P114",
+      "nom": "Phénobarbital",
+      "substances": [
+        "phenobarbital"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P115",
+      "nom": "Phénytoïne",
+      "substances": [
+        "phenytoine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P116",
+      "nom": "Pirétanide",
+      "substances": [
+        "piretanide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P117",
+      "nom": "Piroxicam",
+      "substances": [
+        "piroxicam"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P118",
+      "nom": "Pitavastatine",
+      "substances": [
+        "pitavastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P119",
+      "nom": "Pravastatine",
+      "substances": [
+        "pravastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P120",
+      "nom": "Prednisolone",
+      "substances": [
+        "prednisolone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P121",
+      "nom": "Prednisone",
+      "substances": [
+        "prednisone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P122",
+      "nom": "Primidone",
+      "substances": [
+        "primidone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P123",
+      "nom": "Probénécide",
+      "substances": [
+        "probenecide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P124",
+      "nom": "Propafénone",
+      "substances": [
+        "propafenone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P125",
+      "nom": "Quinapril",
+      "substances": [
+        "quinapril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P126",
+      "nom": "Ramipril",
+      "substances": [
+        "ramipril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P127",
+      "nom": "Réviparine",
+      "substances": [
+        "reviparine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P128",
+      "nom": "Rifampicine",
+      "substances": [
+        "rifampicine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P129",
+      "nom": "Rivaroxaban",
+      "substances": [
+        "rivaroxaban"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P130",
+      "nom": "Rofécoxib",
+      "substances": [
+        "rofecoxib"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P131",
+      "nom": "Rosuvastatine",
+      "substances": [
+        "rosuvastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P132",
+      "nom": "Vaccin rotavirus",
+      "substances": [
+        "rotavirus"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P133",
+      "nom": "Simvastatine",
+      "substances": [
+        "simvastatine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P134",
+      "nom": "Spironolactone",
+      "substances": [
+        "spironolactone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P135",
+      "nom": "Sulindac",
+      "substances": [
+        "sulindac"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P136",
+      "nom": "Tégafur",
+      "substances": [
+        "tegafur"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P137",
+      "nom": "Telmisartan",
+      "substances": [
+        "telmisartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P138",
+      "nom": "Ténoxicam",
+      "substances": [
+        "tenoxicam"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P139",
+      "nom": "Tétracosactide",
+      "substances": [
+        "tetracosactide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P140",
+      "nom": "Ticagrelor",
+      "substances": [
+        "ticagrelor"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P141",
+      "nom": "Ticlopidine",
+      "substances": [
+        "ticlopidine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P142",
+      "nom": "Tinzaparine",
+      "substances": [
+        "tinzaparine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P143",
+      "nom": "Trandolapril",
+      "substances": [
+        "trandolapril"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P144",
+      "nom": "Triamcinolone",
+      "substances": [
+        "triamcinolone"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P145",
+      "nom": "Triamtérène",
+      "substances": [
+        "triamterene"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P146",
+      "nom": "Valpromide",
+      "substances": [
+        "valpromide"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P147",
+      "nom": "Valsartan",
+      "substances": [
+        "valsartan"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P148",
+      "nom": "Vaccin fièvre jaune",
+      "substances": [
+        "virus de la fievre jaune"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P149",
+      "nom": "Vaccin rougeole",
+      "substances": [
+        "virus de la rougeole"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P150",
+      "nom": "Vaccin oreillons",
+      "substances": [
+        "virus des oreillons"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P151",
+      "nom": "Vaccin rubéole",
+      "substances": [
+        "virus rubeoleux"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P152",
+      "nom": "Vaccin varicelle-zona",
+      "substances": [
+        "virus varicelle zona"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P153",
+      "nom": "Vaccin grippe vivant atténué",
+      "substances": [
+        "virus vivant attenue de la grippe"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P154",
+      "nom": "Warfarine",
+      "substances": [
+        "warfarine"
+      ],
+      "synonymes": []
+    },
+    {
+      "id": "P155",
+      "nom": "Zofénopril",
+      "substances": [
+        "zofenopril"
+      ],
+      "synonymes": []
     }
   ],
   "regles": [
@@ -250,148 +3144,616 @@
       "id": "R001",
       "type": "INTERACTION",
       "elements": [
-        "warfarine",
-        "ibuprofene"
+        "abatacept",
+        "classe:anti tnf alpha"
       ],
       "gravite": "DECONSEILLEE",
-      "explication": "L'ibuprofène et la warfarine augmentent tous deux le risque de saignement, notamment digestif.",
-      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute prise.",
+      "explication": "Majoration de l'immunodépression.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
-      "statut": "VALIDEE"
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R002",
       "type": "INTERACTION",
       "elements": [
-        "warfarine",
-        "acide acetylsalicylique"
+        "abatacept",
+        "classe:vaccins vivants attenues"
       ],
-      "gravite": "CONTRE_INDICATION",
-      "explication": "L'aspirine augmente fortement le risque de saignement chez une personne sous anticoagulant.",
-      "conduite": "Ne pas associer sans avis médical.",
+      "gravite": "DECONSEILLEE",
+      "explication": "Risque de maladie vaccinale généralisée, éventuellement mortelle.",
+      "conduite": "Demander l'avis d'un médecin avant toute vaccination, pendant le traitement et les 3 mois suivant son arrêt.",
       "source": "ANSM",
-      "statut": "VALIDEE"
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R003",
       "type": "INTERACTION",
       "elements": [
-        "warfarine",
-        "millepertuis"
+        "abiraterone",
+        "classe:inducteurs enzymatiques puissants"
       ],
-      "gravite": "CONTRE_INDICATION",
-      "explication": "Le millepertuis diminue l'effet de la warfarine, avec un risque de caillot.",
-      "conduite": "Ne pas associer ; en parler au médecin.",
+      "gravite": "DECONSEILLEE",
+      "explication": "Diminution notable des concentrations plasmatiques de l'abiratérone, avec risque de moindre efficacité.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
-      "statut": "VALIDEE"
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R004",
       "type": "INTERACTION",
       "elements": [
-        "warfarine",
-        "ginkgo"
+        "abiraterone",
+        "metoprolol"
       ],
       "gravite": "PRECAUTION",
-      "explication": "Le ginkgo peut augmenter le risque de saignement.",
-      "conduite": "Signaler la prise au médecin ou au pharmacien.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "explication": "Chez l'insuffisant cardiaque, risque d'augmentation des effets indésirables du métoprolol, par diminution de son métabolisme hépatique par l'abiratérone.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une surveillance clinique est nécessaire et le traitement peut devoir être adapté par le médecin.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R005",
       "type": "INTERACTION",
       "elements": [
-        "warfarine",
-        "paracetamol"
+        "abiraterone",
+        "propafenone"
       ],
-      "gravite": "A_PRENDRE_EN_COMPTE",
-      "explication": "À fortes doses répétées, le paracétamol peut renforcer l'effet de la warfarine.",
-      "conduite": "Signaler la prise prolongée au médecin.",
+      "gravite": "PRECAUTION",
+      "explication": "Risque d'augmentation des effets indésirables de la propafénone, par diminution de son métabolisme hépatique par l'abiratérone.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une surveillance clinique est nécessaire et le traitement peut devoir être adapté par le médecin.",
       "source": "ANSM",
-      "statut": "VALIDEE"
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R006",
       "type": "INTERACTION",
       "elements": [
-        "metformine",
-        "ibuprofene"
+        "abiraterone",
+        "rifampicine"
       ],
-      "gravite": "A_PRENDRE_EN_COMPTE",
-      "explication": "Les anti-inflammatoires peuvent altérer la fonction rénale, ce qui expose à un surdosage en metformine.",
-      "conduite": "Prudence en cas de déshydratation ou de maladie rénale.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "gravite": "DECONSEILLEE",
+      "explication": "Diminution notable des concentrations plasmatiques de l'abiratérone, avec risque de moindre efficacité.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R007",
       "type": "INTERACTION",
       "elements": [
-        "classe:ains",
-        "classe:ains"
+        "abrocitinib",
+        "fluconazole"
       ],
-      "gravite": "DECONSEILLEE",
-      "explication": "Deux anti-inflammatoires pris ensemble augmentent le risque d'ulcère et de saignement digestif.",
-      "conduite": "Ne pas associer deux anti-inflammatoires sans avis médical.",
+      "gravite": "PRECAUTION",
+      "explication": "Risque de majoration des effets indésirables de l'abrocitinib par diminution de son métabolisme.",
+      "conduite": "Demander l'avis d'un médecin : le traitement par abrocitinib doit être adapté par le médecin.",
       "source": "ANSM",
-      "statut": "VALIDEE"
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R008",
-      "type": "CONTRE_INDICATION",
-      "element": "ibuprofene",
-      "condition": "GROSSESSE",
-      "gravite": "CONTRE_INDICATION",
-      "explication": "Les anti-inflammatoires sont contre-indiqués à partir du 6e mois de grossesse et déconseillés avant.",
-      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "type": "INTERACTION",
+      "elements": [
+        "abrocitinib",
+        "fluvoxamine"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Risque de majoration des effets indésirables de l'abrocitinib par diminution de son métabolisme.",
+      "conduite": "Demander l'avis d'un médecin : le traitement par abrocitinib doit être adapté par le médecin.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R009",
-      "type": "CONTRE_INDICATION",
-      "element": "acide acetylsalicylique",
-      "condition": "GROSSESSE",
-      "gravite": "CONTRE_INDICATION",
-      "explication": "L'aspirine à dose antalgique est contre-indiquée à partir du 6e mois de grossesse.",
-      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "type": "INTERACTION",
+      "elements": [
+        "acetazolamide",
+        "acide acetylsalicylique"
+      ],
+      "gravite": "DECONSEILLEE",
+      "explication": "Majoration des effets indésirables, et notamment de l'acidose métabolique, de l'acide acétylsalicylique à doses élevées et de l'acétazolamide, par diminution de l'élimination de l'acide acétylsalicylique par l'acétazolamide.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R010",
-      "type": "CONTRE_INDICATION",
-      "element": "metformine",
-      "condition": "INSUFFISANCE_RENALE",
-      "gravite": "CONTRE_INDICATION",
-      "explication": "La metformine est contre-indiquée en cas d'insuffisance rénale sévère.",
-      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "type": "INTERACTION",
+      "elements": [
+        "acetazolamide",
+        "carbamazepine"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Augmentation des concentrations plasmatiques de carbamazépine avec signes de surdosage.",
+      "conduite": "Demander l'avis d'un médecin : une surveillance clinique est nécessaire, avec si besoin un dosage sanguin de la carbamazépine et une adaptation du traitement par le médecin.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R011",
-      "type": "CONTRE_INDICATION",
-      "element": "acide acetylsalicylique",
-      "condition": "MOINS_DE_15_ANS",
-      "gravite": "DECONSEILLEE",
-      "explication": "L'aspirine est déconseillée chez l'enfant sans avis médical.",
-      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien.",
-      "source": "RCP",
-      "statut": "VALIDEE"
+      "type": "INTERACTION",
+      "elements": [
+        "acetazolamide",
+        "lithium"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Diminution de la lithémie avec risque de baisse de l'efficacité thérapeutique.",
+      "conduite": "Demander l'avis d'un médecin : la lithémie doit être surveillée strictement et le traitement peut devoir être adapté par le médecin.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
     },
     {
       "id": "R012",
       "type": "INTERACTION",
       "elements": [
-        "fer",
-        "classe:antipaludiques"
+        "acetazolamide",
+        "classe:valproique acide et par extrapolation valpromide"
       ],
       "gravite": "PRECAUTION",
-      "explication": "Règle d'exemple en cours de relecture : non utilisée par le moteur tant qu'elle n'est pas validée.",
-      "conduite": "Demander l'avis d'un pharmacien.",
-      "source": "RCP",
+      "explication": "Augmentation de l'hyperammoniémie, avec risque accru d'encéphalopathie.",
+      "conduite": "Demander l'avis d'un médecin : une surveillance clinique et biologique régulière est nécessaire.",
+      "source": "ANSM",
+      "page": 2,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R013",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetohydroxamique",
+        "fer"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "Diminution de l'absorption digestive de ces deux médicaments par chélation du fer.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R014",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:antagonistes des recepteurs de l angiotensine ii"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Pour des doses anti-inflammatoires d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour) ou pour des doses antalgiques ou antipyrétiques (>= 500 mg par prise et/ou < 3 g par jour) : Insuffisance rénale aiguë chez le patient à risque (âgé, déshydraté, sous diurétiques, avec une fonction rénale altérée), par diminution de la filtration glomérulaire secondaire à une diminution de la synthèse des prostaglandines rénales. Par ailleurs, réduction de l'effet antihypertenseur.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R015",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:anticoagulants oraux"
+      ],
+      "gravite": "CONTRE_INDICATION",
+      "niveaux": [
+        {
+          "gravite": "CONTRE_INDICATION",
+          "si": "dose anti-inflammatoire d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour), ou dose antalgique ou antipyrétique (>= 500 mg par prise et/ou < 3 g par jour) avec antécédent d'ulcère gastro-duodénal"
+        },
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "dose antalgique ou antipyrétique (>= 500 mg par prise et/ou < 3 g par jour) sans antécédent d'ulcère gastro-duodénal, ou dose antiagrégante (50 mg à 375 mg par jour) avec antécédent d'ulcère gastro-duodénal"
+        },
+        {
+          "gravite": "A_PRENDRE_EN_COMPTE",
+          "si": "dose antiagrégante (50 mg à 375 mg par jour)"
+        }
+      ],
+      "explication": "Majoration du risque hémorragique, notamment en cas d'antécédent d'ulcère gastro-duodénal.",
+      "conduite": "Ne pas associer sans avis médical : consulter un médecin ou un pharmacien.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R016",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:anti inflammatoires non steroidiens"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "dose anti-inflammatoire d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour), ou dose antalgique ou antipyrétique (>= 500 mg par prise et/ou < 3 g par jour)"
+        },
+        {
+          "gravite": "A_PRENDRE_EN_COMPTE",
+          "si": "dose antiagrégante (50 mg à 375 mg par jour)"
+        }
+      ],
+      "explication": "Majoration du risque ulcérogène et hémorragique digestif.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R017",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "clopidogrel"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "en dehors des indications validées pour cette association dans les syndromes coronariens aigus"
+        },
+        {
+          "gravite": "PRECAUTION",
+          "si": "dans les indications validées pour cette association dans les syndromes coronariens aigus"
+        }
+      ],
+      "explication": "Majoration du risque hémorragique par addition des activités antiagrégantes plaquettaires.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R018",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "deferasirox"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "Majoration du risque ulcérogène et hémorragique digestif. Concerne les doses anti-inflammatoires, antalgiques ou antipyrétiques d'acide acétylsalicylique.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R019",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:diuretiques"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Pour des doses anti-inflammatoires d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour) ou pour des doses antalgiques ou antipyrétiques (>= 500 mg par prise et/ou < 3 g par jour) : Insuffisance rénale aiguë chez le patient à risque (âgé, déshydraté, avec une fonction rénale altérée), par diminution de la filtration glomérulaire secondaire à une diminution de la synthèse des prostaglandines rénales. Par ailleurs, réduction de l'effet antihypertenseur.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
+      "source": "ANSM",
+      "page": 3,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R020",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:glucocorticoides sauf hydrocortisone"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "dose anti-inflammatoire d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour)"
+        },
+        {
+          "gravite": "A_PRENDRE_EN_COMPTE",
+          "si": "dose antalgique ou antipyrétique (>= 500 mg par prise et/ou < 3 g par jour)"
+        }
+      ],
+      "explication": "Majoration du risque hémorragique.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R021",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:heparines doses curatives et ou sujet age"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "dose anti-inflammatoire d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour), ou dose antalgique ou antipyrétique (>= 500 mg par prise et/ou < 3 g par jour)"
+        },
+        {
+          "gravite": "A_PRENDRE_EN_COMPTE",
+          "si": "dose antiagrégante (50 mg à 375 mg par jour)"
+        }
+      ],
+      "explication": "Avec les héparines à doses curatives et/ou chez le sujet âgé : augmentation du risque hémorragique (inhibition de la fonction plaquettaire et agression de la muqueuse gastroduodénale par l'acide acétylsalicylique).",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R022",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:heparines doses preventives"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "L'utilisation conjointe de médicaments agissant à divers niveaux de l'hémostase majore le risque de saignement. Ainsi, chez le sujet de moins de 65 ans, l'association de l'héparine à doses préventives, ou de substances apparentées, à l'acide acétylsalicylique, quelle que soit la dose, doit être prise en compte en maintenant une surveillance clinique et éventuellement biologique.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien : une surveillance clinique, et éventuellement biologique, est nécessaire.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R023",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "classe:inhibiteurs de l enzyme de conversion"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Pour des doses anti-inflammatoires d'acide acétylsalicylique (>= 1 g par prise et/ou >= 3 g par jour) ou pour des doses antalgiques ou antipyrétiques (>= 500 mg par prise et/ou < 3 g par jour) : Insuffisance rénale aiguë chez le patient à risque (âgé, déshydraté, sous diurétiques, avec une fonction rénale altérée), par diminution de la filtration glomérulaire secondaire à une diminution de la synthèse des prostaglandines rénales. Par ailleurs, réduction de l'effet antihypertenseur.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R024",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "methotrexate"
+      ],
+      "gravite": "CONTRE_INDICATION",
+      "niveaux": [
+        {
+          "gravite": "CONTRE_INDICATION",
+          "si": "méthotrexate à plus de 20 mg par semaine, avec une dose antalgique, antipyrétique ou anti-inflammatoire d'acide acétylsalicylique"
+        },
+        {
+          "gravite": "PRECAUTION",
+          "si": "méthotrexate à plus de 20 mg par semaine avec une dose antiagrégante d'acide acétylsalicylique, ou méthotrexate à 20 mg par semaine ou moins avec une dose antalgique, antipyrétique ou anti-inflammatoire"
+        }
+      ],
+      "explication": "Majoration de la toxicité, notamment hématologique, du méthotrexate (diminution de sa clairance rénale par l'acide acétylsalicylique).",
+      "conduite": "Ne pas associer sans avis médical : si le médecin maintient l'association, une surveillance de l'hémogramme et de la fonction rénale est nécessaire.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R025",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "nicorandil"
+      ],
+      "gravite": "DECONSEILLEE",
+      "explication": "Majoration du risque ulcérogène et hémorragique digestif.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R026",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "pemetrexed"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "fonction rénale faible à modérée"
+        },
+        {
+          "gravite": "PRECAUTION",
+          "si": "fonction rénale normale"
+        }
+      ],
+      "explication": "Risque de majoration de la toxicité du pemetrexed (diminution de sa clairance rénale par l'acide acétylsalicylique à doses anti-inflammatoires).",
+      "conduite": "Demander l'avis d'un médecin avant toute association : la fonction rénale doit être surveillée.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R027",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "probenecide"
+      ],
+      "gravite": "DECONSEILLEE",
+      "explication": "Diminution de l'effet uricosurique par compétition de l'élimination de l'acide urique au niveau des tubules rénaux.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 4,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R028",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "ticagrelor"
+      ],
+      "gravite": "DECONSEILLEE",
+      "niveaux": [
+        {
+          "gravite": "DECONSEILLEE",
+          "si": "en dehors des indications validées pour cette association dans les syndromes coronariens aigus"
+        },
+        {
+          "gravite": "PRECAUTION",
+          "si": "dans les indications validées pour cette association dans les syndromes coronariens aigus"
+        }
+      ],
+      "explication": "Majoration du risque hémorragique par addition des activités antiagrégantes plaquettaires.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R029",
+      "type": "INTERACTION",
+      "elements": [
+        "acide acetylsalicylique",
+        "ticlopidine"
+      ],
+      "gravite": "DECONSEILLEE",
+      "explication": "Majoration du risque hémorragique par addition des activités antiagrégantes plaquettaires.",
+      "conduite": "Demander l'avis d'un médecin avant toute association : si elle ne peut être évitée, une surveillance clinique étroite est nécessaire.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R030",
+      "type": "INTERACTION",
+      "elements": [
+        "acide ascorbique",
+        "ciclosporine"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "Risque de diminution des concentrations sanguines de la ciclosporine, notamment en cas d'association avec la vitamine E.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R031",
+      "type": "INTERACTION",
+      "elements": [
+        "acide ascorbique",
+        "deferiprone"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Par extrapolation à partir de l'interaction avec la déféroxamine : avec l'acide ascorbique à fortes doses et par voie IV, risque d'anomalies de la fonction cardiaque, voire insuffisance cardiaque aiguë (en général réversible à l'arrêt de la vitamine C).",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant de prendre de la vitamine C.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R032",
+      "type": "INTERACTION",
+      "elements": [
+        "acide ascorbique",
+        "deferoxamine"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Avec l'acide ascorbique à fortes doses et par voie IV : anomalies de la fonction cardiaque, voire insuffisance cardiaque aiguë (en général réversible à l'arrêt de la vitamine C).",
+      "conduite": "Demander l'avis d'un médecin avant de prendre de la vitamine C : la fonction cardiaque doit être surveillée en cas d'association.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R033",
+      "type": "INTERACTION",
+      "elements": [
+        "acide cholique",
+        "classe:phenobarbital et par extrapolation primidone"
+      ],
+      "gravite": "CONTRE_INDICATION",
+      "explication": "Effet antagoniste du barbiturique.",
+      "conduite": "Ne pas associer sans avis médical : consulter un médecin ou un pharmacien.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R034",
+      "type": "INTERACTION",
+      "elements": [
+        "acide clodronique",
+        "estramustine"
+      ],
+      "gravite": "PRECAUTION",
+      "explication": "Risque d'augmentation des concentrations plasmatiques d'estramustine par le clodronate.",
+      "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une surveillance clinique est nécessaire pendant l'association.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R035",
+      "type": "INTERACTION",
+      "elements": [
+        "acide folinique",
+        "classe:fluorouracile et par extrapolation autres fluoropyrimidines"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "Potentialisation des effets, à la fois cytostatiques et indésirables, du fluoro-uracile.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R036",
+      "type": "INTERACTION",
+      "elements": [
+        "acide fusidique",
+        "classe:inhibiteurs de l hmg coa reductase statines"
+      ],
+      "gravite": "CONTRE_INDICATION",
+      "explication": "Risque majoré d'effets indésirables (concentration-dépendants) à type de rhabdomyolyse.",
+      "conduite": "Ne pas associer. Consulter un médecin avant de commencer l'acide fusidique ; ne pas arrêter la statine sans son avis.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R037",
+      "type": "INTERACTION",
+      "elements": [
+        "acide fusidique",
+        "classe:ombitasvir paritaprevir"
+      ],
+      "gravite": "CONTRE_INDICATION",
+      "explication": "Augmentation des concentrations plasmatiques de l'acide fusidique par diminution de son métabolisme hépatique par la bithérapie.",
+      "conduite": "Ne pas associer sans avis médical : consulter un médecin ou un pharmacien.",
+      "source": "ANSM",
+      "page": 5,
+      "statut": "BROUILLON"
+    },
+    {
+      "id": "R038",
+      "type": "INTERACTION",
+      "elements": [
+        "acide nicotinique",
+        "alcool"
+      ],
+      "gravite": "A_PRENDRE_EN_COMPTE",
+      "explication": "Risque de prurit, de rougeur et de chaleur, lié à une potentialisation de l'effet vasodilatateur.",
+      "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
+      "source": "ANSM",
+      "page": 5,
       "statut": "BROUILLON"
     }
   ]

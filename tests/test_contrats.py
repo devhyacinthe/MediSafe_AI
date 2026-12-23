@@ -28,6 +28,12 @@ def test_le_jeu_de_test_respecte_le_format():
     (lambda d: d["regles"][0].update(elements=["classe:xyz", "fer"]), "classe inconnue"),
     (lambda d: d["regles"][0].pop("source"), "champ obligatoire"),
     (lambda d: d["substances"].append(dict(d["substances"][0])), "dci en double"),
+    (lambda d: d["substances"][0].pop("classes"), "classes"),
+    (lambda d: d["substances"][0].update(classes=["autre"]), "doit figurer dans"),
+    (lambda d: d["regles"][0].update(niveaux=[{"gravite": "PRECAUTION", "si": "forte dose"},
+                                              {"gravite": "A_PRENDRE_EN_COMPTE", "si": "faible dose"}]),
+     "la plus grave des niveaux"),
+    (lambda d: d["regles"][0].update(page=0), "page"),
 ])
 def test_erreurs_detectees(casser, attendu):
     d = json.loads(JEU_TEST.read_text(encoding="utf-8"))
@@ -58,3 +64,20 @@ def test_rapport_respecte_le_format(base, patient):
 def test_moteur_deterministe(base, patient):
     p = copy.deepcopy(patient)
     assert analyser(p, base.produits["P003"], base) == analyser(p, base.produits["P003"], base)
+
+
+def test_regle_de_classe_par_classes_secondaires(tmp_path):
+    """Format v2 : une règle « classe:x » vise toute substance qui a x dans « classes »."""
+    d = json.loads(JEU_TEST.read_text(encoding="utf-8"))
+    aspirine = next(s for s in d["substances"] if s["dci"] == "acide acetylsalicylique")
+    aspirine["classes"].append("antiagregants plaquettaires")
+    d["regles"].append({"id": "R099", "type": "INTERACTION", "gravite": "PRECAUTION",
+                        "elements": ["warfarine", "classe:antiagregants plaquettaires"],
+                        "niveaux": [{"gravite": "PRECAUTION", "si": "dose antiagrégante"},
+                                    {"gravite": "A_PRENDRE_EN_COMPTE", "si": "autre dose"}],
+                        "page": 3, "explication": "…", "conduite": "…", "source": "ANSM",
+                        "statut": "VALIDEE"})
+    assert valider(d) == []
+    (tmp_path / "b.json").write_text(json.dumps(d), encoding="utf-8")
+    base = Base(tmp_path / "b.json")
+    assert any(r["id"] == "R099" for r in base.interactions("acide acetylsalicylique", "warfarine"))

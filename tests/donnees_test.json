@@ -18,6 +18,7 @@
       "dci": "warfarine",
       "nom": "Warfarine",
       "classe": "avk",
+      "classes": ["avk"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -25,6 +26,7 @@
       "dci": "metformine",
       "nom": "Metformine",
       "classe": "biguanides",
+      "classes": ["biguanides"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -32,6 +34,7 @@
       "dci": "ibuprofene",
       "nom": "Ibuprofène",
       "classe": "ains",
+      "classes": ["ains"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -39,6 +42,7 @@
       "dci": "acide acetylsalicylique",
       "nom": "Acide acétylsalicylique",
       "classe": "ains",
+      "classes": ["ains"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -46,6 +50,7 @@
       "dci": "paracetamol",
       "nom": "Paracétamol",
       "classe": "antalgiques",
+      "classes": ["antalgiques"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -53,6 +58,7 @@
       "dci": "amoxicilline",
       "nom": "Amoxicilline",
       "classe": "penicillines",
+      "classes": ["penicillines"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -60,6 +66,7 @@
       "dci": "artemether",
       "nom": "Artéméther",
       "classe": "antipaludiques",
+      "classes": ["antipaludiques"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -67,6 +74,7 @@
       "dci": "lumefantrine",
       "nom": "Luméfantrine",
       "classe": "antipaludiques",
+      "classes": ["antipaludiques"],
       "type": "MEDICAMENT",
       "documentee": true
     },
@@ -74,6 +82,7 @@
       "dci": "millepertuis",
       "nom": "Millepertuis",
       "classe": "plantes",
+      "classes": ["plantes"],
       "type": "PLANTE",
       "documentee": true
     },
@@ -81,6 +90,7 @@
       "dci": "ginkgo",
       "nom": "Ginkgo",
       "classe": "plantes",
+      "classes": ["plantes"],
       "type": "COMPLEMENT",
       "documentee": true
     },
@@ -88,6 +98,7 @@
       "dci": "fer",
       "nom": "Fer",
       "classe": "mineraux",
+      "classes": ["mineraux"],
       "type": "COMPLEMENT",
       "documentee": true
     },
@@ -95,6 +106,7 @@
       "dci": "moringa",
       "nom": "Moringa",
       "classe": "plantes",
+      "classes": ["plantes"],
       "type": "PLANTE",
       "documentee": false
     }
