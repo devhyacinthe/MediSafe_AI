@@ -2,7 +2,7 @@
   "$schema": "./schema_base.json",
   "meta": {
     "version": "2026.12.22-pages-2-a-5",
-    "date_mise_a_jour": "2026-12-22",
+    "date_mise_a_jour": "2026-12-23",
     "avertissement": "Extrait du Thésaurus ANSM (pages 2 à 5) : les autres interactions ne sont pas couvertes. Règles à relire avant validation."
   },
   "sources": {
@@ -3152,7 +3152,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R002",
@@ -3166,7 +3166,7 @@
       "conduite": "Demander l'avis d'un médecin avant toute vaccination, pendant le traitement et les 3 mois suivant son arrêt.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R003",
@@ -3180,7 +3180,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R004",
@@ -3194,7 +3194,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une surveillance clinique est nécessaire et le traitement peut devoir être adapté par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R005",
@@ -3208,7 +3208,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une surveillance clinique est nécessaire et le traitement peut devoir être adapté par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R006",
@@ -3222,7 +3222,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R007",
@@ -3236,7 +3236,7 @@
       "conduite": "Demander l'avis d'un médecin : le traitement par abrocitinib doit être adapté par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R008",
@@ -3250,7 +3250,7 @@
       "conduite": "Demander l'avis d'un médecin : le traitement par abrocitinib doit être adapté par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R009",
@@ -3264,7 +3264,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R010",
@@ -3278,7 +3278,7 @@
       "conduite": "Demander l'avis d'un médecin : une surveillance clinique est nécessaire, avec si besoin un dosage sanguin de la carbamazépine et une adaptation du traitement par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R011",
@@ -3292,7 +3292,7 @@
       "conduite": "Demander l'avis d'un médecin : la lithémie doit être surveillée strictement et le traitement peut devoir être adapté par le médecin.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R012",
@@ -3306,7 +3306,7 @@
       "conduite": "Demander l'avis d'un médecin : une surveillance clinique et biologique régulière est nécessaire.",
       "source": "ANSM",
       "page": 2,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R013",
@@ -3320,7 +3320,7 @@
       "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R014",
@@ -3334,7 +3334,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R015",
@@ -3362,7 +3362,7 @@
       "conduite": "Ne pas associer sans avis médical : consulter un médecin ou un pharmacien.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R016",
@@ -3386,7 +3386,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R017",
@@ -3410,7 +3410,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R018",
@@ -3424,7 +3424,7 @@
       "conduite": "Signaler cette association à un médecin ou à un pharmacien.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R019",
@@ -3438,7 +3438,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
       "source": "ANSM",
       "page": 3,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R020",
@@ -3462,7 +3462,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 4,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R021",
@@ -3486,7 +3486,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien avant toute association.",
       "source": "ANSM",
       "page": 4,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R022",
@@ -3500,7 +3500,7 @@
       "conduite": "Signaler cette association à un médecin ou à un pharmacien : une surveillance clinique, et éventuellement biologique, est nécessaire.",
       "source": "ANSM",
       "page": 4,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R023",
@@ -3514,7 +3514,7 @@
       "conduite": "Demander l'avis d'un médecin ou d'un pharmacien : une bonne hydratation et une surveillance de la fonction rénale sont nécessaires, au début puis régulièrement.",
       "source": "ANSM",
       "page": 4,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R024",
@@ -3538,7 +3538,7 @@
       "conduite": "Ne pas associer sans avis médical : si le médecin maintient l'association, une surveillance de l'hémogramme et de la fonction rénale est nécessaire.",
       "source": "ANSM",
       "page": 4,
-      "statut": "BROUILLON"
+      "statut": "VALIDEE"
     },
     {
       "id": "R025",
