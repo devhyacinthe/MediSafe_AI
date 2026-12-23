@@ -47,20 +47,18 @@ python -m app.bot
 Chaque lot code et teste contre les formats de `app/contrats.py` et le jeu figé
 `tests/donnees_test.json` : on peut avancer sans attendre les autres.
 
-## Développer son lot
+## Faire évoluer son lot
 
-Les fichiers des lots B à E sont des **versions minimales** : le bot démarre, mais le moteur
-répond toujours « information insuffisante ». En tête de chaque fichier, la partie
-« À DÉVELOPPER » dit ce qui est attendu.
+Les lots B à E sont développés et intégrés : `pytest` doit passer sans aucun échec ni
+« xfailed ».
 
 1. Garder le nom, les paramètres et le type de retour des fonctions : les autres lots les
    utilisent.
-2. Voir ce qui manque : `pytest tests/test_moteur.py --runxfail` (avec les tests de son lot).
-3. Une fois la fonction écrite, retirer `@a_faire` au-dessus de ses tests.
+2. Toute correction s'accompagne d'un test dans le fichier de tests de son lot.
+3. Le lot A enrichit `base.json` (règles relues → `VALIDEE`) et vérifie avec
+   `python -m app.validation`.
 
-`pytest -rx --tb=no` donne l'avancement de tous les lots : la liste des tests encore en attente.
-
-| Lot | À développer | Tests |
+| Lot | Fichiers | Tests |
 |---|---|---|
 | A | `app/donnees/base.json` (données seulement) | `python -m app.validation` |
 | B | `identification.py`, `photo.py` | `test_identification.py`, `test_photo.py` |
