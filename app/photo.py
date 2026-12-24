@@ -48,7 +48,7 @@ def _lire_une_photo(image, modele, url, cle_api):
         requete["reasoning_effort"] = "none"
 
     reponse = httpx.post(url, headers={"Authorization": f"Bearer {cle_api}"},
-                         json=requete, timeout=20.0)
+                         json=requete, timeout=8.0)
     reponse.raise_for_status()
     choix = reponse.json()["choices"][0]
     if choix.get("finish_reason") == "length":
@@ -63,6 +63,8 @@ def _lire_une_photo(image, modele, url, cle_api):
             continue
         principes = [p.strip() for p in m.get("principes_actifs") or []
                      if isinstance(p, str) and p.strip().casefold() not in {"", "unknown"}]
+        if not principes:
+            continue
         origine = m.get("origine") if m.get("origine") == "emballage" else "connaissance"
         medicaments.append({"nom": nom, "principes_actifs": principes,
                             "origine": origine if principes else ""})
