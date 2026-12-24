@@ -1,11 +1,8 @@
 """Scénarios de démonstration (docs/scenario_demonstration.md), testés de bout en bout.
 
 Chaque test enchaîne les vrais modules de plusieurs lots, sur le jeu figé
-tests/donnees_test.json. Un scénario reste marqué « xfailed » tant qu'un des lots dont il
-dépend n'a pas fini ; quand tous ont fini, il passe (« xpassed ») : le lot F retire alors
-son marqueur.
+tests/donnees_test.json. Tous les lots sont intégrés : chaque scénario doit passer.
 
-Voir ce qui manque :  pytest tests/test_scenarios.py --runxfail --tb=line
 Ce qui n'est pas automatisable (vraie photo, Telegram sur téléphone, SC-9 réel) se vérifie
 à la main avec la feuille de résultats du scénario.
 """
@@ -21,11 +18,6 @@ from app.profils import Profils, pseudonyme
 from app.service import reponse
 
 
-def attend(*lots):
-    return pytest.mark.xfail(reason=("attend le lot " if len(lots) == 1 else "attend les lots ")
-                             + " et ".join(lots))
-
-
 SANS_LLM = {"reformuler": lambda rapport: None}
 
 
@@ -37,7 +29,6 @@ def verifier(saisie, profil, base):
     return produit, moteur.analyser(profil, produit, base), reponse(profil, produit, base, **SANS_LLM)
 
 
-@attend("C")
 def test_sc1_ibuprofene_sous_warfarine_et_metformine(base, patient):
     produit, rapport, texte = verifier("ibuprofene 400", patient, base)
     assert produit["id"] == "P003"
@@ -47,7 +38,6 @@ def test_sc1_ibuprofene_sous_warfarine_et_metformine(base, patient):
     assert "Sources :" in texte and "pharmacien" in texte
 
 
-@attend("C")
 def test_sc2_faute_de_frappe_et_allergie(base, patient):
     produit, rapport, texte = verifier("amoxiciline", patient, base)
     assert produit["id"] == "P006"
@@ -56,7 +46,6 @@ def test_sc2_faute_de_frappe_et_allergie(base, patient):
     assert "🔴" in texte
 
 
-@attend("C")
 def test_sc3_plante_contre_indiquee(base, patient):
     produit, rapport, texte = verifier("millepertuis", patient, base)
     assert produit["id"] == "P008"
@@ -66,14 +55,13 @@ def test_sc3_plante_contre_indiquee(base, patient):
 
 
 def test_sc4_plante_non_documentee(base, patient):
-    """Passe déjà : par sécurité, la version minimale du moteur refuse tout."""
+    """Substance non documentée : refus motivé (gris), jamais « aucune interaction »."""
     produit, rapport, texte = verifier("moringa", patient, base)
     assert produit["id"] == "P011"
     assert rapport["niveau"] == "INFORMATION_INSUFFISANTE"
     assert "⚪" in texte and "pharmacien" in texte
 
 
-@attend("C")
 def test_sc5_question_si_grossesse_inconnue(base, patient):
     profil = dict(patient, conditions={})
     _, rapport, texte = verifier("ibuprofene", profil, base)
@@ -130,14 +118,12 @@ def telegram(monkeypatch, tmp_path, base):
     return SimpleNamespace(envoyer=envoyer, profils=profils, pid=pseudonyme(42))
 
 
-@attend("D")
 def test_sc6_demande_de_prescription_refusee(telegram):
     telegram.profils.creer(telegram.pid)
     reponses = telegram.envoyer("texte", "Que dois-je prendre contre la fièvre ?")
     assert reponses == [messages.REFUS_PRESCRIPTION]
 
 
-@attend("C")
 def test_sc7_sans_llm_memes_alertes(monkeypatch, base, patient):
     from app import llm
     for variable in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODELE"):
