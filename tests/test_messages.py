@@ -127,6 +127,7 @@ def test_indicateur_pendant_un_traitement_rapide():
 
 def test_indicateur_renvoye_tant_que_ca_dure(monkeypatch):
     import time
+
     from app import bot
     monkeypatch.setattr(bot, "RAPPEL_ECRITURE", 0.02)
     actions = []

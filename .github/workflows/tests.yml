@@ -1,5 +1,10 @@
 name: tests
 on: [push, pull_request]
+
+# Droits minimaux pour tous les jobs : lecture seule du dépôt.
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -10,9 +15,45 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
 
+  # Style et erreurs de code (configuration : ruff.toml).
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install ruff
+      - run: ruff check --output-format github .
+
+  # Sécurité du code (bandit) et des dépendances (failles connues, pip-audit).
+  securite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install bandit pip-audit
+      - name: Analyse du code (bandit)
+        run: bandit -r app -ll
+      - name: Failles connues des dépendances (pip-audit)
+        run: pip-audit -r requirements.txt
+
+  # Aucune clé en clair (jeton Telegram, clé Groq, URI Atlas...), dans tout l'historique.
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   # Après chaque fusion sur main : base.json validé -> MongoDB Atlas (docs/base_atlas.md).
   publier-base:
-    needs: tests
+    needs: [tests, lint, securite, secrets]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: publier-base

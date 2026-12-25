@@ -19,6 +19,8 @@ from groq import APIError, Groq
 MODELE_GROQ = "openai/gpt-oss-120b"       # par défaut ; LLM_MODELE dans .env le remplace
 SEUIL_SIMILARITE = 0.72
 # Mots trop génériques pour la comparaison mot à mot.
+# Séparateurs entre plusieurs produits d'une même saisie (repli sans LLM).
+SEPARATEURS = re.compile(r"\s*(?:[,;+/\n]|\bet\b|\bavec\b|&)\s*", re.IGNORECASE)
 MOTS_IGNORES = {"principe", "principes", "actif", "actifs", "acide", "unknown"}
 
 CONSIGNE = """Extract every medication named in the user's message.
@@ -70,8 +72,8 @@ def _appeler_llm(texte, cle_api):
 def extraire_medicaments(texte):
     """[{"nom": ..., "principes_actifs": [...]}] pour chaque médicament saisi.
 
-    Sans LLM (absent, en panne, réponse illisible ou vide), renvoie le texte
-    saisi tel quel, sans principes actifs.
+    Sans LLM (absent, en panne, réponse illisible ou vide), découpe le texte saisi
+    aux séparateurs (virgule, « et », « + »…), sans principes actifs.
     """
     cle_api = os.getenv("LLM_API_KEY")
     if cle_api:
@@ -81,7 +83,9 @@ def extraire_medicaments(texte):
         except (APIError, ValueError, KeyError, IndexError,
                 AttributeError, TypeError) as erreur:
             logging.warning("Appel Groq impossible (%s).", type(erreur).__name__)
-    return [{"nom": texte.strip(), "principes_actifs": []}] if texte.strip() else []
+    # Sans LLM : découpage simple (« advil, kardegic », « advil et kardegic », « a + b »).
+    noms = [n for n in SEPARATEURS.split(texte.strip()) if n.strip()]
+    return [{"nom": n.strip(), "principes_actifs": []} for n in noms]
 
 
 def _chercher(requete, base):
@@ -140,3 +144,35 @@ def identifier(texte, base):
             trouves.setdefault(produit["id"], produit)
     # Rien trouvé : le LLM a pu mal lire, on cherche dans le texte saisi.
     return list(trouves.values())[:3] or _chercher(normaliser(texte), base)
+
+
+def trouver_produits(medicaments, base, texte=""):
+    """Pour chaque médicament lu (texte ou photo) : ses candidats dans la base.
+
+    Renvoie (trouves, inconnus) : trouves = [{"nom", "candidats"}] (au plus 3 candidats,
+    sans doublon d'un médicament à l'autre), inconnus = noms sans candidat.
+    Le nom est cherché d'abord ; à défaut, chaque principe actif lu (le résultat est
+    toujours confirmé par l'utilisateur, et le moteur n'utilise que les substances de la base).
+    Si rien n'est trouvé, on cherche dans le texte saisi tel quel (le LLM a pu mal lire).
+    """
+    trouves, inconnus, vus = [], [], set()
+    for m in medicaments:
+        candidats = _chercher(normaliser(m["nom"]), base)
+        for principe in m.get("principes_actifs") or []:
+            if candidats:
+                break
+            candidats = _chercher(normaliser(principe), base)
+        candidats = [c for c in candidats if c["id"] not in vus]
+        if candidats:
+            vus.update(c["id"] for c in candidats)
+            trouves.append({"nom": m["nom"], "candidats": candidats})
+        elif m["nom"] not in inconnus:
+            inconnus.append(m["nom"])
+    if not trouves and texte.strip() and (candidats := _chercher(normaliser(texte), base)):
+        return [{"nom": texte.strip(), "candidats": candidats}], []
+    return trouves, inconnus
+
+
+def identifier_saisie(texte, base):
+    """Texte saisi -> (trouves, inconnus), un élément par médicament cité."""
+    return trouver_produits(extraire_medicaments(texte), base, texte)

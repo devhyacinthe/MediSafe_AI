@@ -87,7 +87,8 @@ class Alerte(TypedDict):
 
 
 class Rapport(TypedDict):
-    produit: ProduitRapport
+    produit: ProduitRapport   # plusieurs produits : ids joints par « + », noms par « + »
+    produits: list[ProduitRapport]   # le ou les produits vérifiés
     niveau: str               # gravité la plus haute, ou AUCUNE_DOCUMENTEE si aucune alerte
     alertes: list[Alerte]     # triées de la plus grave à la moins grave
     questions: list[str]      # informations manquantes à demander à l'utilisateur

@@ -67,7 +67,7 @@ def test_lecture_nom_et_principe_actif(monkeypatch, base):
 def test_photo_illisible(monkeypatch):
     configurer_fallback(monkeypatch)
     for resultat in ("ILLISIBLE", "UNREADABLE"):
-        monkeypatch.setattr(httpx, "post", lambda *a, **k: Reponse(resultat))
+        monkeypatch.setattr(httpx, "post", lambda *a, r=resultat, **k: Reponse(r))
         assert photo.lire_nom(b"\xff\xd8...") is None
 
 
