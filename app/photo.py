@@ -61,10 +61,10 @@ def _lire_une_photo(image, modele, url, cle_api):
         nom = (m.get("nom") or "").strip()
         if not nom:
             continue
+        # Une boîte sans principe actif lisible est gardée : son nom suffit pour la
+        # chercher dans la base (seule source des substances utilisées par le moteur).
         principes = [p.strip() for p in m.get("principes_actifs") or []
                      if isinstance(p, str) and p.strip().casefold() not in {"", "unknown"}]
-        if not principes:
-            continue
         origine = m.get("origine") if m.get("origine") == "emballage" else "connaissance"
         medicaments.append({"nom": nom, "principes_actifs": principes,
                             "origine": origine if principes else ""})

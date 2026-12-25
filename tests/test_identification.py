@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from app.identification import identifier
 
+
 def test_nom_exact(base, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     assert identifier("Ibuprofène 400", base)[0]["id"] == "P003"

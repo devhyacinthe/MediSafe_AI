@@ -21,10 +21,10 @@ from telegram.ext import (
 
 from app import conformite, contrats, messages, moteur
 from app.base import Base
-from app.identification import identifier, normaliser
-from app.photo import lire_nom
+from app.identification import identifier, identifier_saisie, normaliser, trouver_produits
+from app.photo import lire_medicaments
 from app.profils import Profils, pseudonyme, reconnaitre_allergie
-from app.service import reponse
+from app.service import rapport, reponse
 
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)   # ses journaux affichent le jeton du bot
@@ -34,6 +34,8 @@ base, profils = Base(), Profils()
 
 LIMITE = 4096                                           # taille maximale d'un message Telegram
 RAPPEL_ECRITURE = 4                                     # s ; Telegram efface « écrit… » après 5 s
+MAX_PRODUITS = 5                                        # vérifiés ensemble (lisibilité, 64 octets)
+ATTENTE_ALBUM = 2.0                                     # s : Telegram envoie un album photo par photo
 ACCUEIL = ("👋 Bienvenue sur MediSafe AI (prototype en développement).\n\n"
            "Je vérifie si un médicament, une plante ou un complément présente un risque "
            "avec vos traitements, vos allergies et votre situation.\n\n"
@@ -56,9 +58,12 @@ MENU = [("1. 👤 Mon profil", "menu:profil"), ("2. 💊 Ajouter un traitement",
 TEXTE_MENU = "📋 Que voulez-vous faire ? (ou envoyez le nom d'un produit à vérifier)"
 AIDE = ("❓ Aide MediSafe\n\n"
         "🔎 Vérifier un produit : envoyez son nom (ex. doliprane) ou une photo de la boîte "
-        "(cadrez uniquement le nom du produit).\n\n"
+        "(cadrez bien le nom du produit).\n"
+        f"🔗 Vérifier plusieurs produits ensemble et entre eux (jusqu'à {MAX_PRODUITS}) : "
+        "envoyez leurs noms dans un même message (ex. advil et kardegic), ou une photo "
+        "(ou un album) avec plusieurs boîtes.\n\n"
         "📝 Compléter votre profil, pour une vérification plus juste :\n"
-        "/ajouter <nom> : ajouter un traitement suivi\n"
+        "/ajouter <nom> : ajouter un traitement suivi (plusieurs : /ajouter coumadine et glucophage)\n"
         "/retirer <nom> : retirer un traitement\n"
         "/allergie <nom> : déclarer une allergie (substance ou famille, ex. penicillines)\n"
         "/situation grossesse|allaitement|reins|enfant oui|non\n\n"
@@ -172,12 +177,18 @@ async def ajouter(update, ctx):
 
 
 async def proposer_ajout(update, nom):
-    candidats = await en_ecrivant(update, identifier, nom, base)     # LLM : ne bloque pas le bot
-    if not candidats:
+    """Un ou plusieurs traitements (« coumadine et glucophage ») : un choix par produit cité."""
+    trouves, inconnus = await en_ecrivant(update, identifier_saisie, nom, base)  # LLM : ne bloque pas
+    if not trouves:
         await envoyer(update, messages.REFUS_INCONNU)
         return
-    await envoyer(update, "💊 Quel traitement suivez-vous ?",
-                  boutons([(c["nom"], f"ajout:{c['id']}") for c in candidats] + [("Aucun", "annuler")]))
+    if inconnus:
+        await envoyer(update, "❔ Non reconnu dans notre base : " + ", ".join(inconnus) + ".")
+    for t in trouves[:MAX_PRODUITS]:
+        question = ("💊 Quel traitement suivez-vous ?" if len(trouves) == 1
+                    else f"💊 « {t['nom']} » : quel traitement suivez-vous ?")
+        await envoyer(update, question, boutons(
+            [(c["nom"], f"ajout:{c['id']}") for c in t["candidats"]] + [("Aucun", "annuler")]))
 
 
 async def retirer(update, ctx):
@@ -250,26 +261,102 @@ async def supprimer(update, ctx):
 
 
 async def photo(update, ctx):
-    """Photo de boîte : lire le nom (en mémoire, jamais sur disque), puis confirmation."""
+    """Photo de boîte(s) : lecture en mémoire (jamais sur disque), puis confirmation.
+    Un album arrive photo par photo : les photos du même album sont lues ensemble."""
     if await exiger_profil(update) is None:
         return
     fichier = await update.message.photo[-1].get_file()
     image = bytes(await fichier.download_as_bytearray())
-    nom = await en_ecrivant(update, lire_nom, image)
-    del image
-    if not nom:
+    groupe = getattr(update.message, "media_group_id", None)
+    if groupe is None:
+        await lire_photos(update, ctx, [image])
+        return
+    albums = ctx.chat_data.setdefault("albums", {})
+    if groupe in albums:                                  # photo suivante du même album
+        albums[groupe].append(image)
+        return
+    albums[groupe] = [image]
+    ctx.application.create_task(lire_album(update, ctx, groupe), update=update)
+
+
+async def lire_album(update, ctx, groupe):
+    await asyncio.sleep(ATTENTE_ALBUM)                     # laisser arriver les autres photos
+    await lire_photos(update, ctx, ctx.chat_data.get("albums", {}).pop(groupe, []))
+
+
+async def lire_photos(update, ctx, images):
+    lu = await en_ecrivant(update, lire_medicaments, images)
+    nombre = len(images)
+    images.clear()                                        # les photos ne sont gardées nulle part
+    if not lu["medicaments"]:
         await envoyer(update, messages.REFUS_PHOTO)
         return
-    await proposer_verification(update, nom, f"📷 J'ai lu « {nom} ». Est-ce bien ce produit ?")
+    trouves, inconnus = trouver_produits(lu["medicaments"], base)
+    noms = ", ".join(m["nom"] for m in lu["medicaments"])
+    intro = f"📷 J'ai lu « {noms} »."
+    if lu["photos_non_lues"] and nombre > 1:
+        intro += " Photo(s) illisible(s) : n° " + ", ".join(map(str, lu["photos_non_lues"])) + "."
+    await proposer_verification(update, ctx, trouves, inconnus, intro)
 
 
-async def proposer_verification(update, nom, question):
-    candidats = await en_ecrivant(update, identifier, nom, base)
-    if not candidats:
+async def proposer_verification(update, ctx, trouves, inconnus, intro):
+    """Un produit : « Est-ce bien ce produit ? ». Plusieurs : un choix par produit, puis une
+    seule vérification de tous les produits choisis, entre eux et avec le profil."""
+    if not trouves:
         await envoyer(update, messages.REFUS_INCONNU)
         return
-    await envoyer(update, question, boutons(
-        [(c["nom"], f"verif:{c['id']}") for c in candidats] + [("Aucun de ceux-ci", "annuler")]))
+    lignes = [intro] if intro else []
+    if inconnus:
+        lignes.append("❔ Non reconnu dans notre base : " + ", ".join(inconnus) + ".")
+    if len(trouves) > MAX_PRODUITS:
+        lignes.append(f"⚠️ Je vérifie les {MAX_PRODUITS} premiers produits seulement.")
+        trouves = trouves[:MAX_PRODUITS]
+    if len(trouves) == 1:
+        lignes.append("Est-ce bien ce produit ?")
+        await envoyer(update, "\n".join(lignes), boutons(
+            [(c["nom"], f"verif:{c['id']}") for c in trouves[0]["candidats"]]
+            + [("Aucun de ceux-ci", "annuler")]))
+        return
+    lignes.append(f"🔗 {len(trouves)} produits : je vais les vérifier ensemble et entre eux.")
+    ctx.user_data["selection"] = {
+        "restants": [{"nom": t["nom"], "ids": [c["id"] for c in t["candidats"]]} for t in trouves],
+        "choisis": [], "total": len(trouves)}
+    await envoyer(update, "\n".join(lignes))
+    await prochain_choix(update, ctx)
+
+
+async def prochain_choix(update, ctx):
+    """Demande le produit suivant, ou lance la vérification quand tout est choisi."""
+    sel = ctx.user_data.get("selection")
+    if sel["restants"]:
+        m = sel["restants"][0]
+        rang = sel["total"] - len(sel["restants"]) + 1
+        await envoyer(update, f"💊 ({rang}/{sel['total']}) « {m['nom']} » : lequel est-ce ?", boutons(
+            [(base.produits[i]["nom"], f"choix:{i}") for i in m["ids"]]
+            + [("Passer ce produit", "choix:-")]))
+        return
+    ctx.user_data.pop("selection")
+    choisis = [base.produits[i] for i in dict.fromkeys(sel["choisis"])]
+    if not choisis:
+        await envoyer(update, "Aucun produit choisi. Vous pouvez retaper les noms.")
+        return
+    p = profils.lire(pid(update))
+    await verifier(update, p, choisis[0] if len(choisis) == 1 else choisis)
+
+
+async def choisir(update, ctx, ident):
+    """Bouton « choix:<id> » (ou « choix:- » pour passer) pendant une sélection."""
+    sel = ctx.user_data.get("selection")
+    if not sel or not sel["restants"]:
+        await envoyer(update, "Cette sélection n'est plus active : renvoyez les noms des produits.")
+        return
+    attendu = sel["restants"][0]["ids"]
+    if ident != "-" and ident not in attendu:
+        return                                            # ancien bouton : ignoré
+    sel["restants"].pop(0)
+    if ident != "-":
+        sel["choisis"].append(ident)
+    await prochain_choix(update, ctx)
 
 
 async def texte(update, ctx):
@@ -290,7 +377,8 @@ async def texte(update, ctx):
     if conformite.est_demande_interdite(message):
         await envoyer(update, messages.REFUS_PRESCRIPTION)
         return
-    await proposer_verification(update, message, "🔎 Est-ce bien ce produit ?")
+    trouves, inconnus = await en_ecrivant(update, identifier_saisie, message, base)
+    await proposer_verification(update, ctx, trouves, inconnus, "🔎")
 
 
 async def choix_menu(update, ctx, choix):
@@ -318,8 +406,8 @@ async def bouton(update, ctx):
     data = q.data or ""
     try:
         await q.edit_message_reply_markup(None)           # un bouton ne sert qu'une fois
-    except Exception:
-        pass                                              # message trop ancien : sans importance
+    except Exception as e:                                # message trop ancien : sans importance
+        log.debug("Boutons non retirés (%s).", type(e).__name__)
     if data == "ok":
         profils.creer(pid(update))
         await envoyer(update, "Merci !\n\n" + messages.LEGENDE)
@@ -340,10 +428,15 @@ async def bouton(update, ctx):
         await envoyer(update, f"{LIBELLE_SITUATION[data[4:]].capitalize()} : oui ou non ?", boutons(
             [("Oui", f"sitval:{data[4:]}:oui"), ("Non", f"sitval:{data[4:]}:non"), ("Annuler", "annuler")]))
     elif data.startswith("sitverif:"):                    # réponse à une question du rapport
-        _, cond, rep, ident = data.split(":")
-        if cond in contrats.CONDITIONS and rep in ("oui", "non") and ident in base.produits:
+        _, cond, rep, idents = data.split(":")
+        ids = idents.split(",")
+        if cond in contrats.CONDITIONS and rep in ("oui", "non") and all(i in base.produits for i in ids):
             await enregistrer_situation(update, cond, rep == "oui")
-            await verifier(update, profils.lire(pid(update)), base.produits[ident])
+            produits = [base.produits[i] for i in ids]
+            await verifier(update, profils.lire(pid(update)),
+                           produits[0] if len(produits) == 1 else produits)
+    elif data.startswith("choix:"):
+        await choisir(update, ctx, data[6:])
     elif data.startswith("sitval:"):
         _, cond, rep = data.split(":")
         if cond in contrats.CONDITIONS and rep in ("oui", "non"):
@@ -362,13 +455,13 @@ async def bouton(update, ctx):
 
 
 async def verifier(update, p, produit):
-    """Envoie la réponse ; si le rapport pose des questions, des boutons Oui / Non y répondent
-    et relancent la vérification avec la situation enregistrée."""
+    """Envoie la réponse (un produit, ou une liste vérifiée ensemble) ; si le rapport pose des
+    questions, des boutons Oui / Non y répondent et relancent la vérification."""
     texte_reponse = await en_ecrivant(update, reponse, p, produit, base)
-    conditions = [c for c, q in moteur.QUESTIONS_CONDITION.items()
-                  if q in moteur.analyser(p, produit, base)["questions"]]
-    clavier = boutons([(f"{LIBELLE_SITUATION[c].capitalize()} : {r}",
-                        f"sitverif:{c}:{r}:{produit['id']}")
+    ids = ",".join(x["id"] for x in (produit if isinstance(produit, list) else [produit]))
+    questions = rapport(p, produit, base)["questions"]
+    conditions = [c for c, q in moteur.QUESTIONS_CONDITION.items() if q in questions]
+    clavier = boutons([(f"{LIBELLE_SITUATION[c].capitalize()} : {r}", f"sitverif:{c}:{r}:{ids}")
                        for c in conditions for r in ("oui", "non")]) if conditions else None
     await envoyer(update, texte_reponse, clavier)
 

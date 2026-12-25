@@ -1,0 +1,14 @@
+# Linter (CI, job « lint ») : ruff check .
+line-length = 120
+target-version = "py312"
+
+[lint]
+# E/W : style PEP 8, F : erreurs (nom inconnu, import inutile...), I : ordre des imports,
+# B : pièges courants (bugbear), S : sécurité (règles de bandit).
+select = ["E", "F", "W", "I", "B", "S"]
+ignore = ["E501"]          # longues expressions régulières et textes affichés
+
+[lint.per-file-ignores]
+# Tests : assert est normal ; fausses clés de test ; variables d'environnement vidées
+# avant les imports (conftest, test_profils) ; node lancé pour tester le back-office.
+"tests/*" = ["S101", "S105", "S106", "S108", "S603", "S607", "E402"]
