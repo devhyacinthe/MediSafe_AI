@@ -1,117 +1,110 @@
-"""Lire le nom et le principe actif sur une photo de médicament.
+"""Lire les médicaments et leurs principes actifs sur une ou plusieurs photos.
 
-La photo est envoyée en mémoire à un service de vision compatible OpenAI ; elle n'est
-jamais écrite sur disque. La configuration VISION_* est prioritaire, avec LLM_* en
-repli pour l'adresse et la clé API.
+Les photos sont envoyées en mémoire à un service de vision compatible OpenAI ; elles
+ne sont jamais écrites sur disque. La configuration VISION_* est prioritaire, avec
+LLM_* en repli pour l'adresse et la clé API.
+
+Les fonctions font des appels réseau : le bot les appelle avec asyncio.to_thread.
 """
 import base64
+import json
 import logging
 import os
-import re
 
 import httpx
 from dotenv import load_dotenv
 
+CONSIGNE = """You read photos of medication packaging. One photo may show SEVERAL
+medications: list every one of them.
+Answer ONLY with this JSON:
+{"medicaments": [{"nom": "", "principes_actifs": [], "origine": ""}]}
+"nom": the product name visibly printed, with its strength if visible.
+"principes_actifs": the active ingredients printed on the packaging. If none is
+visible, you may give them from your own knowledge, only if you are certain.
+Otherwise use an empty list. Never guess.
+"origine": "emballage" if read on the packaging, "connaissance" if from your
+knowledge, "" if the list is empty.
+If no medication name is readable, answer {"medicaments": []}."""
 
-def _extraire_champ(texte, libelles):
-    libelles_regex = "|".join(re.escape(libelle) for libelle in libelles)
-    correspondance = re.search(
-        rf"^\s*(?:{libelles_regex})\s*:\s*(.+?)\s*$",
-        texte,
-        flags=re.IGNORECASE | re.MULTILINE,
-    )
-    return correspondance.group(1).strip() if correspondance else None
+
+def _lire_une_photo(image, modele, url, cle_api):
+    """Liste des médicaments d'une photo ; lève une exception si la lecture échoue."""
+    contenu = base64.b64encode(image).decode("ascii")
+    requete = {
+        "model": modele,
+        "messages": [
+            {"role": "system", "content": CONSIGNE},
+            {"role": "user", "content": [
+                {"type": "text", "text": "List every medication in this photo."},
+                {"type": "image_url",
+                 "image_url": {"url": f"data:image/jpeg;base64,{contenu}"}},
+            ]},
+        ],
+        "temperature": 0,
+        "max_tokens": 1024,
+        "stream": False,
+    }
+    if "qwen3" in modele:
+        requete["reasoning_effort"] = "none"
+
+    reponse = httpx.post(url, headers={"Authorization": f"Bearer {cle_api}"},
+                         json=requete, timeout=8.0)
+    reponse.raise_for_status()
+    choix = reponse.json()["choices"][0]
+    if choix.get("finish_reason") == "length":
+        raise ValueError("réponse coupée")  # ne pas accepter une liste partielle
+    texte = choix["message"]["content"]
+    donnees = json.loads(texte[texte.find("{"):texte.rfind("}") + 1])
+
+    medicaments = []
+    for m in donnees["medicaments"]:
+        nom = (m.get("nom") or "").strip()
+        if not nom:
+            continue
+        principes = [p.strip() for p in m.get("principes_actifs") or []
+                     if isinstance(p, str) and p.strip().casefold() not in {"", "unknown"}]
+        if not principes:
+            continue
+        origine = m.get("origine") if m.get("origine") == "emballage" else "connaissance"
+        medicaments.append({"nom": nom, "principes_actifs": principes,
+                            "origine": origine if principes else ""})
+    return medicaments
 
 
-def lire_nom(image: bytes):
-    """Renvoie le nom et le principe actif lus, ou None si la lecture échoue."""
+def lire_medicaments(images: list[bytes]) -> dict:
+    """{"medicaments": [...], "photos_non_lues": [numéros à partir de 1]}"""
     load_dotenv()
     modele = os.getenv("VISION_MODELE")
     base_url = os.getenv("VISION_BASE_URL") or os.getenv("LLM_BASE_URL")
     cle_api = os.getenv("VISION_API_KEY") or os.getenv("LLM_API_KEY")
-    if not modele or not base_url or not cle_api or not image:
-        return None
+    resultat = {"medicaments": [], "photos_non_lues": []}
+    if not modele or not base_url or not cle_api:
+        resultat["photos_non_lues"] = list(range(1, len(images) + 1))
+        return resultat
 
-    base64_image = base64.b64encode(image).decode("ascii")
     url = f"{base_url.rstrip('/')}/chat/completions"
-    requete = {
-        "model": modele,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "Read ONLY the information visibly printed on the medication packaging."
-                    " Do not infer missing details or hallucinate. If a medication is recognizable, "
-                    "respond on exactly two lines using this format:\n"
-                    "Name: <visible product name>\n"
-                    "Active ingredient: <visible ingredient(s), or UNKNOWN>\n"
-                    "If no medication is recognizable, respond only with UNREADABLE."
-                ),
-            },
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": "Read ONLY the visibly printed product name and active ingredient. Do not infer or hallucinate anything."},
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:image/jpeg;base64,{base64_image}"
-                        },
-                    },
-                ],
-            },
-        ],
-        "temperature": 0,
-        "max_tokens": 128,
-        "stream": False,
-    }
+    deja_vus = set()
+    for numero, image in enumerate(images, start=1):
+        try:
+            trouves = _lire_une_photo(image, modele, url, cle_api) if image else []
+        except (httpx.HTTPError, ValueError, KeyError, IndexError,
+                TypeError, AttributeError) as erreur:
+            logging.warning("Photo %d non lue (%s).", numero, type(erreur).__name__)
+            trouves = []
+        if not trouves:
+            resultat["photos_non_lues"].append(numero)
+        for medicament in trouves:
+            cle = medicament["nom"].casefold()
+            if cle not in deja_vus:  # même boîte photographiée deux fois
+                deja_vus.add(cle)
+                resultat["medicaments"].append({**medicament, "photo": numero})
+    return resultat
 
-    try:
-        response = httpx.post(
-            url,
-            headers={"Authorization": f"Bearer {cle_api}"},
-            json=requete,
-            timeout=8.0,
-        )
-        response.raise_for_status()
-        donnees = response.json()
-    except httpx.HTTPError as erreur:
-        logging.warning("Lecture de photo impossible (%s).", type(erreur).__name__)
-        return None
-    except ValueError:
-        logging.warning("Réponse JSON invalide du service de vision.")
-        return None
 
-    choix = donnees.get("choices") if isinstance(donnees, dict) else None
-    if not isinstance(choix, list) or not choix or not isinstance(choix[0], dict):
-        logging.warning("Réponse invalide du service de vision : choix manquant.")
-        return None
-    message = choix[0].get("message")
-    contenu = message.get("content") if isinstance(message, dict) else None
-    if not isinstance(contenu, str):
-        logging.warning("Réponse invalide du service de vision : texte manquant.")
-        return None
-
-    contenu = contenu.strip()
-    if contenu.casefold() in {"illisible", "unreadable"}:
-        return None
-
-    nom = _extraire_champ(
-        contenu,
-        ("Nom", "Nom du produit", "Médicament", "Name", "Product name", "Medication"),
-    )
-    principe_actif = _extraire_champ(
-        contenu,
-        (
-            "Principe actif",
-            "Principes actifs",
-            "Substance active",
-            "Active ingredient",
-            "Active ingredients",
-        ),
-    )
-    if not nom or not principe_actif:
-        logging.warning("Réponse de vision incomplète : nom ou principe actif manquant.")
-        return None
-
-    return f"{nom} (principe actif : {principe_actif})"
+def lire_nom(image: bytes):
+    """Ancien format (texte) pour le bot : tous les médicaments, ou None."""
+    lignes = []
+    for m in lire_medicaments([image])["medicaments"]:
+        principes = ", ".join(m["principes_actifs"])
+        lignes.append(f"{m['nom']} (principe actif : {principes})" if principes else m["nom"])
+    return " ; ".join(lignes) or None
