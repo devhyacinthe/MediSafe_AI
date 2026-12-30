@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediSafe AI — formulaire de la base</title>
+<!--
+  Back-office léger (lot A) : un formulaire pour remplir app/donnees/base.json.
+  Ouvrir ce fichier dans Chrome ou Edge (double-clic) : aucun serveur, aucune connexion,
+  aucun mot de passe. La base arrive sur Atlas par la CI, après fusion sur main
+  (docs/base_atlas.md). Les contrôles reprennent ceux de app/validation.py
+  (tests/test_back_office.py le vérifie).
+-->
+<style>
+  :root { --marque: #0b5563; --marque-fonce: #083f49; --marque-clair: #e3f1f3; --fond: #eef3f5;
+          --bord: #d6e0e3; --texte: #1d2a2e; --doux: #5f6f74; --ok: #1e7a3c; --ok-fond: #e7f5ec;
+          --err: #b42318; --err-fond: #fdeceb; --rayon: 12px; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; color: var(--texte); background: var(--fond);
+         line-height: 1.45; }
+  header { background: linear-gradient(135deg, var(--marque-fonce), var(--marque) 60%, #137a8a);
+           color: #fff; padding: 18px 24px 20px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .entete { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.15);
+          display: grid; place-items: center; font-size: 24px; }
+  .titres { flex: 1 1 260px; }
+  header h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
+  .sous-titre { font-size: 13px; opacity: .85; }
+  .boutons { display: flex; gap: 8px; }
+  header button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.55); }
+  header button:hover:not(:disabled) { background: #fff; color: var(--marque); }
+  header button#enregistrer:not(:disabled) { background: #fff; color: var(--marque); font-weight: 600; }
+  .etat { max-width: 820px; margin: 12px auto 0; font-size: 13px; background: rgba(0,0,0,.18);
+          padding: 6px 12px; border-radius: 999px; width: fit-content; }
+  main { max-width: 820px; margin: 24px auto 60px; padding: 0 16px; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 20px 24px;
+           margin-bottom: 18px; box-shadow: 0 1px 3px rgba(16,40,48,.06); }
+  h2 { font-size: 17px; margin: 0 0 14px; color: var(--marque-fonce); }
+  code { background: var(--marque-clair); color: var(--marque-fonce); padding: 1px 6px; border-radius: 5px;
+         font-size: 13px; }
+  ol { padding-left: 22px; } ol li { margin: 6px 0; }
+
+  #actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 8px; }
+  #actions label.choix { margin: 0; justify-content: center; text-align: center; padding: 12px 4px; white-space: nowrap;
+                         border: 1.5px solid var(--bord); border-radius: 10px; cursor: pointer; font-weight: 600; gap: 5px;
+                         font-size: 13.5px; color: var(--doux); background: #fafcfc; transition: all .15s; }
+  #actions label.choix:hover { border-color: var(--marque); color: var(--marque); }
+  #actions label.choix:has(input:checked) { border-color: var(--marque); background: var(--marque-clair);
+                                            color: var(--marque-fonce); box-shadow: 0 0 0 3px rgba(11,85,99,.12); }
+  #actions input { position: absolute; opacity: 0; pointer-events: none; }
+  #formulaire { border-top: 1px solid var(--bord); margin-top: 14px; padding-top: 6px; }
+
+  label { display: block; margin: 14px 0 5px; font-weight: 600; font-size: 14px; }
+  label.choix, label.case { display: inline-flex; gap: 7px; align-items: center; font-weight: normal;
+                            margin: 4px 18px 4px 0; cursor: pointer; }
+  .aide { display: block; font-weight: normal; color: var(--doux); font-size: 12.5px; margin: 3px 0 0; }
+  p.aide { margin: 10px 0 0; }
+  input[type=text], input[type=number], select, textarea {
+    font: inherit; width: 100%; padding: 9px 11px; border: 1px solid #b9c6ca; border-radius: 8px;
+    background: #fff; color: var(--texte); transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--marque);
+                                              box-shadow: 0 0 0 3px rgba(11,85,99,.15); }
+  input[type=radio], input[type=checkbox] { accent-color: var(--marque); width: 16px; height: 16px; }
+  textarea { min-height: 70px; resize: vertical; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .niveau { display: grid; grid-template-columns: 210px 1fr; gap: 8px; margin-top: 8px; }
+  details { margin-top: 16px; border: 1px dashed var(--bord); border-radius: 10px; padding: 10px 14px;
+            background: #fafcfc; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--marque); }
+
+  button { font: inherit; padding: 8px 16px; cursor: pointer; border-radius: 8px;
+           border: 1px solid var(--marque); background: #fff; color: var(--marque); transition: all .15s; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.principal { background: var(--marque); color: #fff; margin-top: 20px; padding: 10px 22px;
+                     font-weight: 600; box-shadow: 0 2px 6px rgba(11,85,99,.25); }
+  button.principal:hover { background: var(--marque-fonce); }
+
+  .message { padding: 11px 14px; border-radius: 8px; margin-top: 14px; font-size: 14px; }
+  .message.ok { background: var(--ok-fond); color: var(--ok); border: 1px solid #b7e1c4; }
+  .message.erreur { background: var(--err-fond); color: var(--err); border: 1px solid #f5c2bd; }
+  .detail { background: #f5f9fa; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 14px;
+            font-size: 14px; white-space: pre-line; margin-top: 10px; }
+  #zone-verification.conforme { background: var(--ok-fond); border-color: #b7e1c4; }
+  #zone-verification.conforme h2 { color: var(--ok); }
+  #zone-verification.non-conforme { background: var(--err-fond); border-color: #f5c2bd; }
+  #zone-verification.non-conforme h2 { color: var(--err); }
+  #zone-verification h2 { margin-bottom: 4px; }
+  ul.erreurs li { color: var(--err); margin: 3px 0; font-size: 14px; }
+  @media (max-width: 640px) { #actions { grid-template-columns: 1fr 1fr; } .deux, .niveau { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="entete">
+    <div class="logo">💊</div>
+    <div class="titres">
+      <h1>MediSafe AI — Back-office</h1>
+      <div class="sous-titre">Formulaire de la base médicamenteuse (base.json)</div>
+    </div>
+    <div class="boutons">
+      <button id="ouvrir" type="button">📂 Ouvrir base.json</button>
+      <button id="enregistrer" type="button" disabled>💾 Enregistrer base.json</button>
+    </div>
+  </div>
+  <input type="file" id="choix" accept=".json,application/json" hidden>
+  <div class="etat" id="etat">Aucun fichier ouvert.</div>
+</header>
+
+<main>
+  <div class="carte" id="accueil">
+    <h2>Mode d'emploi</h2>
+    <ol>
+      <li>Créer sa branche : <code>git switch develop</code>, <code>git pull</code>,
+          <code>git switch -c base/ma-modification</code>.</li>
+      <li>Ouvrir cette page dans <b>Chrome ou Edge</b>, cliquer sur <b>📂 Ouvrir base.json</b> et
+          choisir <code>app/donnees/base.json</code>.</li>
+      <li>Remplir le formulaire autant de fois que nécessaire.</li>
+      <li><b>💾 Enregistrer base.json</b> : le fichier est réécrit sur place (Chrome, Edge) ou
+          téléchargé (sinon, remplacer <code>app/donnees/base.json</code> par le fichier téléchargé).</li>
+      <li>Contrôler avec <code>python -m app.validation</code>, puis commit, push et pull request
+          vers <code>develop</code>.</li>
+      <li>Après la fusion sur <code>main</code>, la CI publie la base sur Atlas.</li>
+    </ol>
+    <p>Une nouvelle règle est toujours enregistrée en <b>BROUILLON</b>. Elle n'est utilisée par le bot
+       qu'après « Valider une règle », par un second membre qui l'a relue avec le Thésaurus.</p>
+  </div>
+
+  <div class="carte" id="zone-formulaire" hidden>
+    <h2>Que voulez-vous faire ?</h2>
+    <div id="actions"></div>
+    <form id="formulaire" autocomplete="off"></form>
+    <div id="message"></div>
+  </div>
+
+  <div class="carte" id="zone-verification" hidden></div>
+</main>
+
+<script>
+"use strict";
+// ---- Constantes : identiques à app/contrats.py (vérifié par tests/test_back_office.py) ----
+const GRAVITES = ["CONTRE_INDICATION", "DECONSEILLEE", "PRECAUTION", "A_PRENDRE_EN_COMPTE"];
+const CONDITIONS = ["GROSSESSE", "ALLAITEMENT", "INSUFFISANCE_RENALE", "MOINS_DE_15_ANS"];
+const TYPES_SUBSTANCE = ["MEDICAMENT", "COMPLEMENT", "PLANTE"];
+const STATUTS = ["VALIDEE", "BROUILLON"];
+const PREFIXE_CLASSE = "classe:";
+
+// Traduction fidèle de valider() de app/validation.py, mêmes messages.
+// <validation>
+const CLE = /^[a-z0-9]+( [a-z0-9]+)*$/;
+const CHAMPS_REGLE = ["id", "type", "gravite", "explication", "conduite", "source", "statut"];
+
+function py(v) { return v === undefined || v === null ? "None" : String(v); }
+
+function valider(d) {
+  const err = [];
+  const get = (o, c, defaut) => (o && Object.prototype.hasOwnProperty.call(o, c) ? o[c] : defaut);
+  function exige(objet, champs, ou) {
+    for (const c of champs) {
+      if (!(c in objet) || objet[c] === "" || objet[c] === null) {
+        err.push(`${ou} : champ obligatoire manquant « ${c} »`);
+      }
+    }
+  }
+  for (const section of ["meta", "sources", "substances", "produits", "regles"]) {
+    if (!(section in d)) return [`section manquante : ${section}`];
+  }
+  exige(d.meta, ["version", "date_mise_a_jour"], "meta");
+  const jour = get(d.meta, "date_mise_a_jour", "");
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof jour === "string" ? jour : "");
+  const dt = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (!m || dt.getUTCMonth() !== +m[2] - 1 || dt.getUTCDate() !== +m[3]) {
+    err.push("meta : date_mise_a_jour doit être au format AAAA-MM-JJ");
+  }
+  for (const [cle, s] of Object.entries(d.sources)) exige(s, ["libelle"], `source ${cle}`);
+
+  const dcis = new Set(), classes = new Set();
+  for (const s of d.substances) {
+    const ou = `substance ${py(get(s, "dci", "?"))}`;
+    exige(s, ["dci", "nom", "classe", "type"], ou);
+    if (typeof s.documentee !== "boolean") err.push(`${ou} : « documentee » doit valoir true ou false`);
+    let liste = s.classes;
+    if (!Array.isArray(liste) || !liste.length) {
+      err.push(`${ou} : « classes » doit être une liste non vide`);
+      liste = [];
+    } else if (new Set(liste).size !== liste.length) {
+      err.push(`${ou} : classe en double dans « classes »`);
+    } else if (!liste.includes(s.classe)) {
+      err.push(`${ou} : « classe » doit figurer dans « classes »`);
+    }
+    if (![get(s, "dci", ""), get(s, "classe", ""), ...liste]
+          .every(c => typeof c === "string" && CLE.test(c))) {
+      err.push(`${ou} : dci et classes en minuscules, sans accents`);
+    }
+    if (!TYPES_SUBSTANCE.includes(s.type)) err.push(`${ou} : type inconnu ${py(s.type)}`);
+    if (dcis.has(s.dci)) err.push(`${ou} : dci en double`);
+    dcis.add(s.dci);
+    [s.classe, ...liste].forEach(c => classes.add(c));
+  }
+
+  const ids = new Set();
+  for (const p of d.produits) {
+    const ou = `produit ${py(get(p, "id", "?"))}`;
+    exige(p, ["id", "nom", "substances"], ou);
+    if (!/^P\d{3,}$/.test(get(p, "id", ""))) err.push(`${ou} : id au format P001`);
+    if (ids.has(p.id)) err.push(`${ou} : id en double`);
+    ids.add(p.id);
+    if (!Array.isArray(p.synonymes)) err.push(`${ou} : « synonymes » doit être une liste (éventuellement vide)`);
+    for (const dci of get(p, "substances", [])) {
+      if (!dcis.has(dci)) err.push(`${ou} : substance inconnue « ${dci} »`);
+    }
+  }
+
+  function elementOk(e, ou) {
+    if (typeof e === "string" && e.startsWith(PREFIXE_CLASSE)) {
+      if (!classes.has(e.slice(PREFIXE_CLASSE.length))) err.push(`${ou} : classe inconnue « ${e} »`);
+    } else if (!dcis.has(e)) {
+      err.push(`${ou} : substance inconnue « ${e} »`);
+    }
+  }
+  function niveauxOk(r, ou) {
+    const n = r.niveaux;
+    if (!Array.isArray(n) || n.length < 2) {
+      err.push(`${ou} : « niveaux » doit contenir au moins 2 niveaux`);
+      return;
+    }
+    for (const x of n) {
+      if (!x || typeof x !== "object" || !GRAVITES.includes(x.gravite) || !x.si) {
+        err.push(`${ou} : chaque niveau a une gravité connue et une condition « si »`);
+        return;
+      }
+    }
+    const plusGrave = GRAVITES[Math.min(...n.map(x => GRAVITES.indexOf(x.gravite)))];
+    if (r.gravite !== plusGrave) err.push(`${ou} : « gravite » doit être la plus grave des niveaux (${plusGrave})`);
+  }
+
+  const rids = new Set();
+  for (const r of d.regles) {
+    const ou = `règle ${py(get(r, "id", "?"))}`;
+    exige(r, CHAMPS_REGLE, ou);
+    if (rids.has(r.id)) err.push(`${ou} : id en double`);
+    rids.add(r.id);
+    if (!GRAVITES.includes(r.gravite)) err.push(`${ou} : gravité inconnue ${py(r.gravite)}`);
+    if (!STATUTS.includes(r.statut)) err.push(`${ou} : statut inconnu ${py(r.statut)}`);
+    if (!Object.prototype.hasOwnProperty.call(d.sources, r.source)) err.push(`${ou} : source inconnue ${py(r.source)}`);
+    if (r.type === "INTERACTION") {
+      const el = r.elements;
+      if (!Array.isArray(el) || el.length !== 2) {
+        err.push(`${ou} : « elements » doit contenir exactement 2 éléments`);
+      } else {
+        el.forEach(e => elementOk(e, ou));
+      }
+      if ("page" in r && !(Number.isInteger(r.page) && r.page >= 1)) err.push(`${ou} : « page » doit être un entier positif`);
+      if ("niveaux" in r) niveauxOk(r, ou);
+    } else if (r.type === "CONTRE_INDICATION") {
+      exige(r, ["element", "condition"], ou);
+      elementOk(get(r, "element", ""), ou);
+      if (!CONDITIONS.includes(r.condition)) err.push(`${ou} : condition inconnue ${py(r.condition)}`);
+    } else {
+      err.push(`${ou} : type inconnu ${py(r.type)}`);
+    }
+  }
+  return err;
+}
+// </validation>
+
+// ---- État ------------------------------------------------------------------------------
+let base = null;          // contenu de base.json
+let poignee = null;       // fichier ouvert (Chrome, Edge) pour le réécrire sur place
+let nomFichier = "base.json";
+let modifie = false;
+let action = "regle";
+
+const LIB_GRAVITE = {CONTRE_INDICATION: "🔴 Contre-indication", DECONSEILLEE: "🟠 Association déconseillée",
+                     PRECAUTION: "🟡 Précaution d'emploi", A_PRENDRE_EN_COMPTE: "🔵 À prendre en compte"};
+const LIB_CONDITION = {GROSSESSE: "Grossesse", ALLAITEMENT: "Allaitement",
+                       INSUFFISANCE_RENALE: "Insuffisance rénale", MOINS_DE_15_ANS: "Enfant de moins de 15 ans"};
+const LIB_TYPE = {MEDICAMENT: "Médicament", COMPLEMENT: "Complément alimentaire", PLANTE: "Plante"};
+const CONDUITE_PAR_DEFAUT = "Demander l'avis d'un médecin ou d'un pharmacien.";
+const ACTIONS = [["regle", "📜 Ajouter une règle"], ["produit", "💊 Ajouter un produit"],
+                 ["substance", "🧪 Ajouter une substance"], ["valider", "✅ Valider une règle"]];
+
+// ---- Outils ----------------------------------------------------------------------------
+/** Clé au format de la base : minuscules, sans accents, mots séparés par un espace. */
+function cle(texte) {
+  return String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+function versElement(texte) {
+  const t = String(texte || "").trim();
+  return t.toLowerCase().startsWith(PREFIXE_CLASSE) ? PREFIXE_CLASSE + cle(t.slice(PREFIXE_CLASSE.length)) : cle(t);
+}
+function liste(texte) {
+  return [...new Set(String(texte || "").split(",").map(x => x.trim()).filter(Boolean))];
+}
+function prochainId(prefixe, objets) {
+  const n = Math.max(0, ...objets.map(o => parseInt(String(o.id).slice(1), 10) || 0)) + 1;
+  return prefixe + String(n).padStart(3, "0");
+}
+function aujourdhui() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+/** Crée un élément ; les textes passent par textContent (jamais de HTML injecté). */
+function el(tag, attrs, ...enfants) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "class") n.className = v;
+    else if (v === true) n.setAttribute(k, "");
+    else if (v !== false && v !== null && v !== undefined) n.setAttribute(k, v);
+  }
+  for (const e of enfants.flat()) if (e !== null && e !== undefined && e !== false)
+    n.append(e instanceof Node ? e : document.createTextNode(String(e)));
+  return n;
+}
+function champ(libelle, aide, controle) {
+  return el("div", {}, el("label", {for: controle.id}, libelle, aide ? el("span", {class: "aide"}, aide) : null), controle);
+}
+function texte(id, attrs) { return el("input", Object.assign({type: "text", id, name: id}, attrs || {})); }
+function menu(id, options, choisi) {
+  return el("select", {id, name: id}, options.map(([v, t]) => el("option", {value: v, selected: v === choisi}, t)));
+}
+function valeur(id) { const n = document.getElementById(id); return n ? n.value.trim() : ""; }
+function coche(id) { const n = document.getElementById(id); return !!(n && n.checked); }
+function nomSubstance(dci) {
+  const s = base.substances.find(x => x.dci === dci);
+  return s ? s.nom : dci;
+}
+function toutesClasses() { return [...new Set(base.substances.flatMap(s => s.classes || []))].sort(); }
+function listeSubstances() {
+  return el("datalist", {id: "liste-substances"}, base.substances.map(s => el("option", {value: s.dci}, s.nom)));
+}
+function listeElements() {
+  return el("datalist", {id: "liste-elements"},
+    base.substances.map(s => el("option", {value: s.dci}, s.nom)),
+    toutesClasses().map(c => el("option", {value: PREFIXE_CLASSE + c}, "classe")));
+}
+function listeClasses() {
+  return el("datalist", {id: "liste-classes"}, ["sans classe", ...toutesClasses()].map(c => el("option", {value: c})));
+}
+/** Vrai si l'élément d'une règle désigne une substance ou une classe connue. */
+function elementConnu(e) {
+  return e.startsWith(PREFIXE_CLASSE) ? toutesClasses().includes(e.slice(PREFIXE_CLASSE.length))
+                                      : base.substances.some(s => s.dci === e);
+}
+function decrire(r) {
+  const nom = e => e.startsWith(PREFIXE_CLASSE) ? `classe « ${e.slice(PREFIXE_CLASSE.length)} »` : nomSubstance(e);
+  return r.type === "INTERACTION" ? (r.elements || []).map(nom).join(" + ")
+                                  : `${nom(r.element || "")} · ${LIB_CONDITION[r.condition] || r.condition}`;
+}
+function dire(texteMessage, ok) {
+  document.getElementById("message").replaceChildren(
+    el("div", {class: "message " + (ok ? "ok" : "erreur")}, texteMessage));
+}
+
+// ---- Ouvrir et enregistrer -------------------------------------------------------------
+document.getElementById("ouvrir").addEventListener("click", async () => {
+  if (modifie && !confirm("Les ajouts non enregistrés seront perdus. Continuer ?")) return;
+  if (window.showOpenFilePicker) {
+    try {
+      [poignee] = await showOpenFilePicker({types: [{description: "Base JSON", accept: {"application/json": [".json"]}}]});
+      charger(await (await poignee.getFile()).text(), poignee.name);
+    } catch (e) { if (e.name !== "AbortError") alert("Ouverture impossible : " + e.message); }
+  } else {
+    document.getElementById("choix").click();
+  }
+});
+document.getElementById("choix").addEventListener("change", async ev => {
+  const f = ev.target.files[0];
+  if (f) { poignee = null; charger(await f.text(), f.name); }
+  ev.target.value = "";
+});
+function charger(contenu, nom) {
+  let d;
+  try { d = JSON.parse(contenu); } catch (e) { alert("Ce fichier n'est pas un JSON valide : " + e.message); return; }
+  if (!d || typeof d !== "object" || !Array.isArray(d.regles) || !Array.isArray(d.produits) || !Array.isArray(d.substances)) {
+    alert("Ce fichier ne ressemble pas à base.json (sections substances, produits, regles).");
+    return;
+  }
+  base = d; nomFichier = nom; modifie = false;
+  document.getElementById("enregistrer").disabled = false;
+  document.getElementById("accueil").hidden = true;
+  document.getElementById("zone-formulaire").hidden = false;
+  document.getElementById("zone-verification").hidden = false;
+  afficher();
+}
+document.getElementById("enregistrer").addEventListener("click", async () => {
+  const erreurs = valider(base);
+  if (erreurs.length && !confirm(`La base contient ${erreurs.length} erreur(s) : la CI refusera la `
+      + "pull request. Enregistrer quand même ?")) return;
+  base.meta.date_mise_a_jour = aujourdhui();
+  const contenu = JSON.stringify(base, null, 2);    // même mise en forme que le fichier actuel
+  try {
+    if (poignee && poignee.createWritable) {
+      const flux = await poignee.createWritable();
+      await flux.write(contenu);
+      await flux.close();
+    } else {
+      const lien = el("a", {href: URL.createObjectURL(new Blob([contenu], {type: "application/json"})),
+                            download: "base.json"});
+      lien.click();
+      URL.revokeObjectURL(lien.href);
+    }
+    modifie = false;
+    afficherEtat();
+    dire(poignee ? `${nomFichier} enregistré. Lancez maintenant : python -m app.validation`
+                 : "base.json téléchargé : remplacez app/donnees/base.json par ce fichier, puis lancez python -m app.validation", true);
+  } catch (e) { dire("Enregistrement impossible : " + e.message, false); }
+});
+window.addEventListener("beforeunload", ev => { if (modifie) { ev.preventDefault(); ev.returnValue = ""; } });
+
+// ---- Affichage -------------------------------------------------------------------------
+function afficherEtat() {
+  const brouillons = base.regles.filter(r => r.statut === "BROUILLON").length;
+  document.getElementById("etat").textContent =
+    `${nomFichier} · ${base.substances.length} substances · ${base.produits.length} produits · `
+    + `${base.regles.length} règles dont ${brouillons} en brouillon`
+    + (modifie ? " · ✏️ ajouts non enregistrés" : "");
+  const erreurs = valider(base);
+  const zone = document.getElementById("zone-verification");
+  zone.className = "carte " + (erreurs.length ? "non-conforme" : "conforme");
+  zone.replaceChildren(
+    el("h2", {}, erreurs.length ? `⚠️ ${erreurs.length} erreur(s) dans la base` : "✅ Base conforme"),
+    erreurs.length ? el("ul", {class: "erreurs"}, erreurs.slice(0, 50).map(e => el("li", {}, e)))
+                   : el("p", {class: "aide"}, "Mêmes contrôles que python -m app.validation, qui reste la référence."));
+}
+
+function afficher() {
+  document.getElementById("actions").replaceChildren(...ACTIONS.map(([id, nom]) =>
+    el("label", {class: "choix"}, el("input", {type: "radio", name: "action", value: id, checked: id === action,
+      onchange: () => { action = id; document.getElementById("message").replaceChildren(); afficher(); }}), nom)));
+  const form = document.getElementById("formulaire");
+  form.replaceChildren(...({regle: formRegle, produit: formProduit, substance: formSubstance,
+                            valider: formValidation})[action]());
+  afficherEtat();
+}
+
+document.getElementById("formulaire").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const erreur = ({regle: ajouterRegle, produit: ajouterProduit, substance: ajouterSubstance,
+                   valider: validerRegle})[action]();
+  if (erreur) { dire(erreur, false); return; }
+  modifie = true;
+  const message = document.getElementById("message").textContent;
+  afficher();
+  dire(message, true);
+});
+
+// ---- Ajouter une règle -----------------------------------------------------------------
+function formRegle() {
+  const sources = Object.keys(base.sources).map(k => [k, `${k} — ${base.sources[k].libelle}`]);
+  const typeRegle = el("div", {},
+    el("label", {}, "Type de règle"),
+    [["INTERACTION", "Interaction entre deux éléments"], ["CONTRE_INDICATION", "Contre-indication liée à une situation"]]
+      .map(([v, t], i) => el("label", {class: "choix"}, el("input", {type: "radio", name: "type", value: v, checked: i === 0,
+        onchange: () => { document.getElementById("bloc-interaction").hidden = v !== "INTERACTION";
+                          document.getElementById("bloc-ci").hidden = v === "INTERACTION"; }}), t)));
+  const aideElement = "Une substance (ex. warfarine) ou une classe (ex. classe:anticoagulants oraux). La liste propose les valeurs connues.";
+  return [
+    listeElements(),
+    el("p", {class: "aide"}, `La règle recevra le numéro ${prochainId("R", base.regles)} et le statut BROUILLON.`),
+    typeRegle,
+    el("div", {id: "bloc-interaction"},
+      el("p", {class: "aide"}, aideElement),
+      el("div", {class: "deux"},
+        champ("Élément 1", "", texte("element1", {list: "liste-elements"})),
+        champ("Élément 2", "", texte("element2", {list: "liste-elements"}))),
+      champ("Page du Thésaurus", "Pour la relecture.", el("input", {type: "number", id: "page", min: 1}))),
+    el("div", {id: "bloc-ci", hidden: true},
+      champ("Élément", aideElement, texte("element", {list: "liste-elements"})),
+      champ("Situation", "", menu("condition", Object.entries(LIB_CONDITION)))),
+    champ("Gravité", "Si des niveaux sont remplis ci-dessous, la plus grave est retenue automatiquement.",
+          menu("gravite", Object.entries(LIB_GRAVITE), "DECONSEILLEE")),
+    el("details", {},
+      el("summary", {}, "La gravité dépend de la dose, d'un antécédent ou de l'indication (facultatif)"),
+      el("p", {class: "aide"}, "Remplir au moins 2 niveaux, sinon laisser vide."),
+      [1, 2, 3].map(i => el("div", {class: "niveau"},
+        menu(`niveau${i}`, [["", "—"], ...Object.entries(LIB_GRAVITE)]),
+        texte(`si${i}`, {placeholder: "si… (ex. dose antiagrégante, de 50 à 375 mg par jour)"})))),
+    champ("Explication du risque", "Reprendre le texte du Thésaurus.",
+          el("textarea", {id: "explication", name: "explication", required: true})),
+    champ("Conduite à tenir", "", el("textarea", {id: "conduite", name: "conduite", required: true}, CONDUITE_PAR_DEFAUT)),
+    champ("Source", "", menu("source", sources)),
+    el("button", {type: "submit", class: "principal"}, "Ajouter la règle"),
+  ];
+}
+
+function ajouterRegle() {
+  const type = document.querySelector("input[name=type]:checked").value;
+  const regle = {id: prochainId("R", base.regles), type};
+  if (type === "INTERACTION") {
+    regle.elements = [versElement(valeur("element1")), versElement(valeur("element2"))];
+  } else {
+    regle.element = versElement(valeur("element"));
+    regle.condition = valeur("condition");
+  }
+  for (const e of regle.elements || [regle.element]) {
+    if (!e) return "Indiquez chaque élément de la règle.";
+    if (!elementConnu(e)) return `« ${e} » est inconnu : ajoutez d'abord la substance, ou vérifiez le nom de la classe.`;
+  }
+  const niveaux = [1, 2, 3].map(i => ({gravite: valeur(`niveau${i}`), si: valeur(`si${i}`)}))
+    .filter(n => n.gravite || n.si);
+  if (niveaux.length && type !== "INTERACTION") return "Les niveaux ne concernent que les interactions.";
+  if (niveaux.some(n => !n.gravite || !n.si)) return "Chaque niveau rempli doit avoir une gravité et une condition « si ».";
+  if (niveaux.length === 1) return "Remplissez au moins 2 niveaux, ou aucun.";
+  regle.gravite = niveaux.length ? GRAVITES[Math.min(...niveaux.map(n => GRAVITES.indexOf(n.gravite)))] : valeur("gravite");
+  if (niveaux.length) regle.niveaux = niveaux;
+  regle.explication = valeur("explication");
+  regle.conduite = valeur("conduite") || CONDUITE_PAR_DEFAUT;
+  regle.source = valeur("source");
+  if (type === "INTERACTION" && valeur("page")) regle.page = parseInt(valeur("page"), 10);
+  regle.statut = "BROUILLON";
+  base.regles.push(regle);
+  dire(`Règle ${regle.id} ajoutée en brouillon : ${decrire(regle)}.`, true);
+  return null;
+}
+
+// ---- Ajouter un produit ----------------------------------------------------------------
+function formProduit() {
+  return [
+    listeSubstances(),
+    el("p", {class: "aide"}, `Le produit recevra le numéro ${prochainId("P", base.produits)}.`),
+    champ("Nom affiché", "Ex. Doliprane 1000 mg", texte("nom", {required: true})),
+    champ("Substance", "Nom de la substance (dci) déjà présente dans la base, ex. paracetamol.",
+          texte("substance1", {list: "liste-substances", required: true})),
+    el("div", {class: "deux"},
+      champ("Deuxième substance", "Facultatif (produit combiné).", texte("substance2", {list: "liste-substances"})),
+      champ("Troisième substance", "Facultatif.", texte("substance3", {list: "liste-substances"}))),
+    champ("Synonymes", "Noms commerciaux et orthographes courantes, séparés par des virgules. Ex. doliprane, dafalgan, efferalgan",
+          texte("synonymes")),
+    el("div", {class: "deux"},
+      champ("Dosage", "Facultatif, ex. 1000 mg", texte("dosage")),
+      champ("Forme", "Facultatif, ex. comprimé", texte("forme"))),
+    el("button", {type: "submit", class: "principal"}, "Ajouter le produit"),
+  ];
+}
+
+function ajouterProduit() {
+  const substances = [...new Set([1, 2, 3].map(i => cle(valeur(`substance${i}`))).filter(Boolean))];
+  const inconnue = substances.find(dci => !base.substances.some(s => s.dci === dci));
+  if (inconnue) return `La substance « ${inconnue} » n'existe pas : ajoutez-la d'abord (« Ajouter une substance »).`;
+  const produit = {id: prochainId("P", base.produits), nom: valeur("nom"), substances, synonymes: liste(valeur("synonymes"))};
+  if (valeur("dosage")) produit.dosage = valeur("dosage");
+  if (valeur("forme")) produit.forme = valeur("forme");
+  base.produits.push(produit);
+  dire(`Produit ${produit.id} ajouté : ${produit.nom}.`, true);
+  return null;
+}
+
+// ---- Ajouter une substance -------------------------------------------------------------
+function formSubstance() {
+  return [
+    listeClasses(),
+    champ("Nom affiché", "Avec accents, ex. Acide acétylsalicylique",
+          texte("nom", {required: true, oninput: e => { document.getElementById("dci").value = cle(e.target.value); }})),
+    champ("Dci (clé)", "Calculée depuis le nom : minuscules, sans accents. Modifiable si besoin.",
+          texte("dci", {required: true})),
+    champ("Classe principale", "Sert aux allergies et à l'affichage. « sans classe » si aucune.",
+          texte("classe", {list: "liste-classes", value: "sans classe"})),
+    champ("Autres classes du Thésaurus", "Facultatif, séparées par des virgules. Ex. anticoagulants oraux",
+          texte("autres_classes")),
+    champ("Type", "", menu("type_substance", Object.entries(LIB_TYPE), "MEDICAMENT")),
+    el("label", {class: "case"}, el("input", {type: "checkbox", id: "documentee", checked: true}),
+       "Documentée (décocher : le bot répondra « information insuffisante »)"),
+    el("br"),
+    el("label", {class: "case"}, el("input", {type: "checkbox", id: "avec_produit", checked: true}),
+       "Créer aussi un produit du même nom"),
+    el("button", {type: "submit", class: "principal"}, "Ajouter la substance"),
+  ];
+}
+
+function ajouterSubstance() {
+  const dci = cle(valeur("dci") || valeur("nom"));
+  const classe = cle(valeur("classe")) || "sans classe";
+  if (!dci) return "Indiquez le nom de la substance.";
+  if (base.substances.some(s => s.dci === dci)) return `La substance « ${dci} » existe déjà.`;
+  const substance = {dci, nom: valeur("nom"), classe,
+                     classes: [...new Set([classe, ...liste(valeur("autres_classes")).map(cle).filter(Boolean)])],
+                     type: valeur("type_substance"), documentee: coche("documentee")};
+  base.substances.push(substance);
+  base.substances.sort((a, b) => a.dci.localeCompare(b.dci));
+  let suite = "";
+  if (coche("avec_produit")) {
+    const produit = {id: prochainId("P", base.produits), nom: substance.nom, substances: [dci], synonymes: []};
+    base.produits.push(produit);
+    suite = ` et produit ${produit.id}`;
+  }
+  dire(`Substance « ${dci} » ajoutée${suite}.`, true);
+  return null;
+}
+
+// ---- Valider une règle -----------------------------------------------------------------
+function formValidation() {
+  const brouillons = base.regles.filter(r => r.statut === "BROUILLON");
+  if (!brouillons.length) return [el("p", {}, "Aucune règle en brouillon : tout est validé.")];
+  function detail(id) {
+    const r = base.regles.find(x => x.id === id);
+    return `${decrire(r)}\nGravité : ${LIB_GRAVITE[r.gravite] || r.gravite}`
+      + (r.niveaux ? "\n" + r.niveaux.map(n => `  • ${LIB_GRAVITE[n.gravite]} si ${n.si}`).join("\n") : "")
+      + `\nExplication : ${r.explication}\nConduite : ${r.conduite}\nSource : ${r.source}`
+      + (r.page ? ` · page ${r.page}` : "");
+  }
+  const zoneDetail = el("div", {class: "detail", id: "detail"}, detail(brouillons[0].id));
+  const choix = menu("regle", brouillons.map(r => [r.id, `${r.id} — ${decrire(r)}`]));
+  choix.addEventListener("change", () => { zoneDetail.textContent = detail(choix.value); });
+  return [
+    el("p", {class: "aide"}, `${brouillons.length} règle(s) en brouillon. À faire par un second membre, `
+       + "qui n'a pas saisi la règle."),
+    champ("Règle à relire", "", choix),
+    el("label", {}, "Contenu de la règle"), zoneDetail,
+    el("label", {class: "case"}, el("input", {type: "checkbox", id: "relue", required: true}),
+       "J'ai comparé la règle avec la page du Thésaurus : éléments, gravité, explication et conduite sont exacts."),
+    el("br"),
+    el("button", {type: "submit", class: "principal"}, "✅ Valider la règle"),
+  ];
+}
+
+function validerRegle() {
+  const r = base.regles.find(x => x.id === valeur("regle"));
+  if (!r) return "Choisissez une règle.";
+  r.statut = "VALIDEE";
+  dire(`Règle ${r.id} validée : elle sera utilisée par le bot.`, true);
+  return null;
+}
+</script>
+</body>
+</html>

@@ -1,33 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Base médicamenteuse MediSafe AI (format v1)",
+  "title": "Base médicamenteuse MediSafe AI (format v2, adapté au Thésaurus ANSM)",
   "description": "Contrat du fichier app/donnees/base.json. Les contrôles de cohérence entre sections (références) sont faits par python -m app.validation.",
   "type": "object",
-  "required": ["meta", "sources", "substances", "produits", "regles"],
+  "required": [
+    "meta",
+    "sources",
+    "substances",
+    "produits",
+    "regles"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": {"type": "string"},
+    "$schema": {
+      "type": "string"
+    },
     "meta": {
       "type": "object",
-      "required": ["version", "date_mise_a_jour"],
+      "required": [
+        "version",
+        "date_mise_a_jour"
+      ],
       "additionalProperties": false,
       "properties": {
-        "version": {"type": "string", "minLength": 1},
-        "date_mise_a_jour": {"type": "string", "format": "date"},
-        "avertissement": {"type": "string"}
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date_mise_a_jour": {
+          "type": "string",
+          "format": "date"
+        },
+        "avertissement": {
+          "type": "string"
+        }
       }
     },
     "sources": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": {"pattern": "^[A-Z][A-Z0-9_]*$"},
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      },
       "additionalProperties": {
         "type": "object",
-        "required": ["libelle"],
+        "required": [
+          "libelle"
+        ],
         "additionalProperties": false,
         "properties": {
-          "libelle": {"type": "string", "minLength": 1},
-          "url": {"type": "string", "format": "uri"}
+          "libelle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       }
     },
@@ -35,14 +64,46 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["dci", "nom", "classe", "type", "documentee"],
+        "required": [
+          "dci",
+          "nom",
+          "classe",
+          "type",
+          "documentee",
+          "classes"
+        ],
         "additionalProperties": false,
         "properties": {
-          "dci": {"$ref": "#/$defs/cle"},
-          "nom": {"type": "string", "minLength": 1},
-          "classe": {"$ref": "#/$defs/cle"},
-          "type": {"enum": ["MEDICAMENT", "COMPLEMENT", "PLANTE"]},
-          "documentee": {"type": "boolean"}
+          "dci": {
+            "$ref": "#/$defs/cle"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classe": {
+            "$ref": "#/$defs/cle",
+            "description": "Famille principale (allergies, affichage). Doit figurer dans classes."
+          },
+          "type": {
+            "enum": [
+              "MEDICAMENT",
+              "COMPLEMENT",
+              "PLANTE"
+            ]
+          },
+          "documentee": {
+            "type": "boolean"
+          },
+          "classes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/cle"
+            },
+            "description": "Toutes les classes du Thésaurus qui contiennent cette substance."
+          }
         }
       }
     },
@@ -50,54 +111,189 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "nom", "substances", "synonymes"],
+        "required": [
+          "id",
+          "nom",
+          "substances",
+          "synonymes"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": {"type": "string", "pattern": "^P[0-9]{3,}$"},
-          "nom": {"type": "string", "minLength": 1},
-          "substances": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cle"}},
-          "synonymes": {"type": "array", "items": {"type": "string", "minLength": 1}},
-          "dosage": {"type": "string"},
-          "forme": {"type": "string"}
+          "id": {
+            "type": "string",
+            "pattern": "^P[0-9]{3,}$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "substances": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/cle"
+            }
+          },
+          "synonymes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dosage": {
+            "type": "string"
+          },
+          "forme": {
+            "type": "string"
+          }
         }
       }
     },
     "regles": {
       "type": "array",
-      "items": {"oneOf": [{"$ref": "#/$defs/interaction"}, {"$ref": "#/$defs/contre_indication"}]}
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/interaction"
+          },
+          {
+            "$ref": "#/$defs/contre_indication"
+          }
+        ]
+      }
     }
   },
   "$defs": {
-    "cle": {"type": "string", "pattern": "^[a-z0-9]+( [a-z0-9]+)*$"},
-    "element": {"type": "string", "pattern": "^(classe:)?[a-z0-9]+( [a-z0-9]+)*$"},
-    "gravite": {"enum": ["CONTRE_INDICATION", "DECONSEILLEE", "PRECAUTION", "A_PRENDRE_EN_COMPTE"]},
+    "cle": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+( [a-z0-9]+)*$"
+    },
+    "element": {
+      "type": "string",
+      "pattern": "^(classe:)?[a-z0-9]+( [a-z0-9]+)*$"
+    },
+    "gravite": {
+      "enum": [
+        "CONTRE_INDICATION",
+        "DECONSEILLEE",
+        "PRECAUTION",
+        "A_PRENDRE_EN_COMPTE"
+      ]
+    },
     "commun": {
       "type": "object",
-      "required": ["id", "type", "gravite", "explication", "conduite", "source", "statut"],
+      "required": [
+        "id",
+        "type",
+        "gravite",
+        "explication",
+        "conduite",
+        "source",
+        "statut"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^R[0-9]{3,}$"},
-        "gravite": {"$ref": "#/$defs/gravite"},
-        "explication": {"type": "string", "minLength": 1},
-        "conduite": {"type": "string", "minLength": 1},
-        "source": {"type": "string"},
-        "statut": {"enum": ["VALIDEE", "BROUILLON"]}
+        "id": {
+          "type": "string",
+          "pattern": "^R[0-9]{3,}$"
+        },
+        "gravite": {
+          "$ref": "#/$defs/gravite"
+        },
+        "explication": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conduite": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string"
+        },
+        "statut": {
+          "enum": [
+            "VALIDEE",
+            "BROUILLON"
+          ]
+        }
       }
     },
     "interaction": {
-      "allOf": [{"$ref": "#/$defs/commun"}],
-      "required": ["elements"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/commun"
+        }
+      ],
+      "required": [
+        "elements"
+      ],
       "properties": {
-        "type": {"const": "INTERACTION"},
-        "elements": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/element"}}
+        "type": {
+          "const": "INTERACTION"
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/element"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page du Thésaurus, pour la relecture."
+        },
+        "niveaux": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Seulement si le niveau dépend de la dose, d'un antécédent ou de l'indication. gravite reprend le plus grave.",
+          "items": {
+            "type": "object",
+            "required": [
+              "gravite",
+              "si"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "gravite": {
+                "$ref": "#/$defs/gravite"
+              },
+              "si": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
       }
     },
     "contre_indication": {
-      "allOf": [{"$ref": "#/$defs/commun"}],
-      "required": ["element", "condition"],
+      "allOf": [
+        {
+          "$ref": "#/$defs/commun"
+        }
+      ],
+      "required": [
+        "element",
+        "condition"
+      ],
       "properties": {
-        "type": {"const": "CONTRE_INDICATION"},
-        "element": {"$ref": "#/$defs/element"},
-        "condition": {"enum": ["GROSSESSE", "ALLAITEMENT", "INSUFFISANCE_RENALE", "MOINS_DE_15_ANS"]}
+        "type": {
+          "const": "CONTRE_INDICATION"
+        },
+        "element": {
+          "$ref": "#/$defs/element"
+        },
+        "condition": {
+          "enum": [
+            "GROSSESSE",
+            "ALLAITEMENT",
+            "INSUFFISANCE_RENALE",
+            "MOINS_DE_15_ANS"
+          ]
+        }
       }
     }
   }

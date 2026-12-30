@@ -1,9 +1,9 @@
 {
   "$schema": "./schema_base.json",
   "meta": {
-    "version": "2026.12.17-vide",
-    "date_mise_a_jour": "2026-12-17",
-    "avertissement": "Base vide : le lot A la remplit avec des données issues de sources officielles."
+    "version": "2026.12.22-pages-2-a-5",
+    "date_mise_a_jour": "2026-12-23",
+    "avertissement": "Extrait du Thésaurus ANSM (pages 2 à 5) : les autres interactions ne sont pas couvertes. Règles à relire avant validation."
   },
   "sources": {},
   "substances": [],

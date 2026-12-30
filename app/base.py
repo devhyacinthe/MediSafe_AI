@@ -50,7 +50,7 @@ class Base:
     def vise(self, element, dci):
         """Vrai si l'élément d'une règle (dci ou "classe:x") désigne cette substance."""
         if element.startswith(PREFIXE_CLASSE):
-            return self.substances[dci]["classe"] == element[len(PREFIXE_CLASSE):]
+            return element[len(PREFIXE_CLASSE):] in self.substances[dci]["classes"]
         return element == dci
 
     def interactions(self, dci1, dci2):
