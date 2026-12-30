@@ -1,6 +1,8 @@
+import json
 from types import SimpleNamespace
 
 from app.identification import identifier
+
 
 def test_nom_exact(base, monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
@@ -22,16 +24,19 @@ def test_candidats_tries_par_similarite_et_loins_ecartes(monkeypatch):
     base = SimpleNamespace(
         produits={
             "moins-proche": {
+                "id": "moins-proche",
                 "nom": "Amoxicilina",
                 "synonymes": [],
                 "substances": [],
             },
             "plus-proche": {
+                "id": "plus-proche",
                 "nom": "Amoxicilline",
                 "synonymes": [],
                 "substances": [],
             },
             "inconnu": {
+                "id": "inconnu",
                 "nom": "Metformine",
                 "synonymes": [],
                 "substances": [],
@@ -62,7 +67,7 @@ def test_extrait_le_medicament_avec_groq(monkeypatch, base):
                     return SimpleNamespace(
                         choices=[
                             SimpleNamespace(
-                                message=SimpleNamespace(content="Ibuprofène")
+                                message=SimpleNamespace(content='{"medicaments":[{"nom":"Ibuprofène","principes_actifs":["ibuprofène"]}]}')
                             )
                         ]
                     )
@@ -87,7 +92,7 @@ def test_extraction_groq_inconnue_renvoie_liste_vide(monkeypatch, base):
                     return SimpleNamespace(
                         choices=[
                             SimpleNamespace(
-                                message=SimpleNamespace(content="Médicament imaginaire")
+                                message=SimpleNamespace(content='{"medicaments":[{"nom":"Médicament imaginaire","principes_actifs":[]}]}')
                             )
                         ]
                     )
@@ -102,6 +107,7 @@ def test_renvoie_au_plus_trois_candidats(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     produits = {
         str(i): {
+            "id": str(i),
             "nom": f"Produit {i}",
             "synonymes": ["medicament"],
             "substances": [],
@@ -114,6 +120,10 @@ def test_renvoie_au_plus_trois_candidats(monkeypatch):
 
 
 def _faux_groq(reponse):
+    def reponse_json():
+        medicaments = [] if not reponse else [{"nom": reponse, "principes_actifs": []}]
+        return '{"medicaments":' + json.dumps(medicaments, ensure_ascii=False) + "}"
+
     class FauxGroq:
         def __init__(self, api_key, timeout):
             pass
@@ -123,7 +133,7 @@ def _faux_groq(reponse):
                 @staticmethod
                 def create(**parametres):
                     return SimpleNamespace(choices=[SimpleNamespace(
-                        message=SimpleNamespace(content=reponse))])
+                        message=SimpleNamespace(content=reponse_json()))])
     return FauxGroq
 
 
@@ -150,7 +160,7 @@ def test_modele_choisi_dans_env(monkeypatch, base):
                 def create(**parametres):
                     vus.append(parametres["model"])
                     return SimpleNamespace(choices=[SimpleNamespace(
-                        message=SimpleNamespace(content="Ibuprofène"))])
+                        message=SimpleNamespace(content='{"medicaments":[{"nom":"Ibuprofène","principes_actifs":[]}]}'))])
 
     monkeypatch.setenv("LLM_API_KEY", "cle-test")
     monkeypatch.setenv("LLM_MODELE", "autre-modele")

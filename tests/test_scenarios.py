@@ -7,6 +7,7 @@ Ce qui n'est pas automatisable (vraie photo, Telegram sur téléphone, SC-9 rée
 à la main avec la feuille de résultats du scénario.
 """
 import asyncio
+import json
 from types import SimpleNamespace
 
 import httpx
@@ -16,7 +17,6 @@ from app import atlas, messages, moteur, photo
 from app.identification import identifier
 from app.profils import Profils, pseudonyme
 from app.service import reponse
-
 
 SANS_LLM = {"reformuler": lambda rapport: None}
 
@@ -81,10 +81,25 @@ def vision_simulee(monkeypatch, contenu):
     monkeypatch.setattr(httpx, "post", lambda *a, **k: Rep())
 
 
+def lecture(*medicaments):
+    """Réponse JSON du modèle de vision (format de photo.CONSIGNE)."""
+    return json.dumps({"medicaments": [
+        {"nom": nom, "principes_actifs": principes, "origine": "emballage" if principes else ""}
+        for nom, principes in medicaments]}, ensure_ascii=False)
+
+
 def test_scp_photo_lue_puis_proposee(monkeypatch, base):
-    vision_simulee(monkeypatch, "Name: Doliprane 1000 mg\nActive ingredient: paracétamol")
+    vision_simulee(monkeypatch, lecture(("Doliprane 1000 mg", ["paracétamol"])))
     nom = photo.lire_nom(b"\xff\xd8...")
     assert nom and identifier(nom, base)[0]["id"] == "P005"
+
+
+def test_scp_photo_nom_seul_lisible(monkeypatch, base):
+    """Régression : une boîte dont seul le nom est lisible n'est pas jetée."""
+    vision_simulee(monkeypatch, lecture(("Doliprane 1000 mg", [])))
+    nom = photo.lire_nom(b"\xff\xd8...")
+    assert nom == "Doliprane 1000 mg"
+    assert identifier(nom, base)[0]["id"] == "P005"
 
 
 def test_scp_photo_floue(monkeypatch):

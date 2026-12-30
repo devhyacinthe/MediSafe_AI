@@ -1,6 +1,6 @@
 """Moteur de règles (lot C) : SEUL composant qui décide des alertes et de leur gravité (RM-01).
 
-Entrée : Profil, Produit, Base. Sortie : Rapport (formats dans app/contrats.py).
+Entrée : Profil, Produit (ou liste de produits), Base. Sortie : Rapport (formats dans app/contrats.py).
 Déterministe : mêmes entrées, même rapport.
 
 Pour chaque substance du produit (dossier, 4.4 et 5.4) :
@@ -9,6 +9,8 @@ Pour chaque substance du produit (dossier, 4.4 et 5.4) :
 3. allergie déclarée à la substance ou à l'une de ses classes ;
 4. contre-indication liée à une situation, ou question si elle n'est pas renseignée ;
 5. interaction avec chaque autre substance des traitements suivis.
+Plusieurs produits (analyser_plusieurs) : chacun passe les règles 1 à 5 face aux traitements,
+et chaque paire de produits vérifiés est aussi comparée (règles 2 et 5).
 Puis les alertes sont dédoublonnées, triées de la plus grave à la moins grave, et le
 niveau du rapport est celui de la première.
 
@@ -114,11 +116,9 @@ def _dedoublonner(alertes):
     return uniques
 
 
-def analyser(profil, produit, base, aujourd_hui=None):
-    aujourd_hui = aujourd_hui or date.today()
-    alertes, questions = [], []
-    suivis = [base.produits[i] for i in profil["traitements"] if i in base.produits]
-
+def _examiner(profil, produit, autres, base, alertes, questions):
+    """Règles 1 à 5 pour un produit, face aux « autres » produits (traitements ou produits
+    vérifiés en même temps). Ajoute aux listes alertes et questions."""
     for dci in produit["substances"]:
         sub = base.substances[dci]
 
@@ -126,13 +126,13 @@ def analyser(profil, produit, base, aujourd_hui=None):
             alertes.append(_alerte_non_documentee(sub))
             continue
 
-        for suivi in suivis:
-            for dci_suivi in suivi["substances"]:
-                if dci_suivi == dci:                    # règle 2 : duplication, pas d'interaction
-                    alertes.append(_alerte_duplication(produit, suivi, sub))
+        for autre in autres:
+            for dci_autre in autre["substances"]:
+                if dci_autre == dci:                    # règle 2 : duplication, pas d'interaction
+                    alertes.append(_alerte_duplication(produit, autre, sub))
                     continue
-                for r in base.interactions(dci, dci_suivi):          # règle 5
-                    alertes.append(_alerte_interaction(r, produit, suivi, base))
+                for r in base.interactions(dci, dci_autre):          # règle 5
+                    alertes.append(_alerte_interaction(r, produit, autre, base))
 
         for a in profil["allergies"]:                   # règle 3 : substance ou une de ses classes
             if a in (dci, sub["classe"], *sub["classes"]):
@@ -147,12 +147,40 @@ def analyser(profil, produit, base, aujourd_hui=None):
                 if question and question not in questions:
                     questions.append(question)
 
+
+def _rapport(produits, alertes, questions, base, aujourd_hui):
     alertes = _dedoublonner(alertes)
     alertes.sort(key=lambda a: (ORDRE.index(a["gravite"]), a["titre"], a["regle"] or ""))
     niveau = alertes[0]["gravite"] if alertes else "AUCUNE_DOCUMENTEE"
-    return {"produit": {"id": produit["id"], "nom": produit["nom"]},
+    verifies = [{"id": p["id"], "nom": p["nom"]} for p in produits]
+    return {"produit": {"id": "+".join(p["id"] for p in verifies),
+                        "nom": " + ".join(p["nom"] for p in verifies)},
+            "produits": verifies,
             "niveau": niveau,
             "alertes": alertes,
             "questions": questions,
             "version_base": base.version,
             "base_a_jour": (aujourd_hui - base.date).days <= FRAICHEUR_JOURS}
+
+
+def analyser(profil, produit, base, aujourd_hui=None):
+    """Un produit, face aux traitements du profil."""
+    alertes, questions = [], []
+    suivis = [base.produits[i] for i in profil["traitements"] if i in base.produits]
+    _examiner(profil, produit, suivis, base, alertes, questions)
+    return _rapport([produit], alertes, questions, base, aujourd_hui or date.today())
+
+
+def analyser_plusieurs(profil, produits, base, aujourd_hui=None):
+    """Plusieurs produits vérifiés ensemble : chacun face aux traitements du profil, ET chaque
+    paire de produits entre eux (A+B, A+C, B+C), chaque paire une seule fois.
+    Un produit déjà dans les traitements n'est compté qu'une fois."""
+    uniques = list({p["id"]: p for p in produits}.values())
+    if len(uniques) == 1:
+        return analyser(profil, uniques[0], base, aujourd_hui)
+    ids = {p["id"] for p in uniques}
+    suivis = [base.produits[i] for i in profil["traitements"] if i in base.produits and i not in ids]
+    alertes, questions = [], []
+    for i, produit in enumerate(uniques):
+        _examiner(profil, produit, suivis + uniques[i + 1:], base, alertes, questions)
+    return _rapport(uniques, alertes, questions, base, aujourd_hui or date.today())

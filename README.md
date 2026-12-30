@@ -20,7 +20,8 @@ dans la base chargée. Sans clé, l'identification textuelle locale est utilisé
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                      # aucun échec ; « xfailed » = reste à développer
+pytest                      # aucun échec
+pip install ruff && ruff check .   # linter, comme la CI
 python -m app.validation    # vérifie que la base respecte le format
 cp .env.example .env        # renseigner TELEGRAM_BOT_TOKEN (créé avec @BotFather)
 python -m app.bot
@@ -142,5 +143,9 @@ Commandes Git et pull requests : **[docs/guide_git.md](docs/guide_git.md)**.
 
 1. Chacun travaille dans le ou les fichiers de son lot ; on ne modifie pas le fichier
    d'un autre lot sans l'en avertir.
-2. `pytest` doit passer avant chaque fusion sur `develop` ou `main`.
+2. Avant chaque fusion sur `develop` ou `main`, les 4 contrôles de la CI doivent être verts :
+   - `tests` : `pytest` ;
+   - `lint` : `ruff check .` (règles dans `ruff.toml` ; `ruff check --fix .` corrige l'ordre des imports) ;
+   - `securite` : `bandit -r app -ll` (code) et `pip-audit -r requirements.txt` (dépendances) ;
+   - `secrets` : gitleaks, aucune clé, aucun jeton ni aucune URI avec mot de passe dans les commits.
 3. Jamais de donnée réelle ni de fichier `.env` dans le dépôt.

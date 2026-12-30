@@ -1,4 +1,5 @@
 import base64
+import json
 
 import httpx
 
@@ -41,7 +42,7 @@ def test_lecture_nom_et_principe_actif(monkeypatch, base):
 
     configurer_fallback(monkeypatch)
     image = b"\xff\xd8image-test"
-    contenu = "Name: Doliprane 1000 mg\nActive ingredient: paracétamol"
+    contenu = json.dumps({"medicaments": [{"nom": "Doliprane 1000 mg", "principes_actifs": ["paracétamol"], "origine": "emballage"}]})
 
     def faux_post(url, *, headers, json, timeout):
         assert url == "https://exemple.invalid/v1/chat/completions"
@@ -66,7 +67,7 @@ def test_lecture_nom_et_principe_actif(monkeypatch, base):
 def test_photo_illisible(monkeypatch):
     configurer_fallback(monkeypatch)
     for resultat in ("ILLISIBLE", "UNREADABLE"):
-        monkeypatch.setattr(httpx, "post", lambda *a, **k: Reponse(resultat))
+        monkeypatch.setattr(httpx, "post", lambda *a, r=resultat, **k: Reponse(r))
         assert photo.lire_nom(b"\xff\xd8...") is None
 
 
@@ -77,7 +78,7 @@ def test_cle_vision_prioritaire(monkeypatch):
     def faux_post(url, *, headers, json, timeout):
         assert headers["Authorization"].startswith("Bearer ")
         assert headers["Authorization"].endswith("cle-vision")
-        return Reponse("Name: Doliprane\nActive ingredient: paracetamol")
+        return Reponse(__import__("json").dumps({"medicaments": [{"nom": "Doliprane", "principes_actifs": ["paracetamol"], "origine": "emballage"}]}))
 
     monkeypatch.setattr(httpx, "post", faux_post)
     assert photo.lire_nom(b"image-test") == (
