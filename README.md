@@ -11,9 +11,9 @@ transmis à Groq (modèle `openai/gpt-oss-120b` par défaut, `LLM_MODELE` pour e
 dans la base chargée. Sans clé, l'identification textuelle locale est utilisée.
 
 > ⚠️ Prototype académique. `app/donnees/base.json` est un **extrait** du Thésaurus des
-> interactions de l'ANSM (pages 2 à 5) : les autres interactions ne sont pas couvertes.
-> Ses règles sont encore au statut `BROUILLON` : le moteur ne les utilise qu'une fois
-> relues et passées à `VALIDEE`. N'utilisez que des profils fictifs.
+> interactions de l'ANSM (pages 2 à 5 et une partie des pages 121 à 159, voir `meta.avertissement`) :
+> les autres interactions ne sont pas couvertes. Le moteur n'utilise que les règles relues et passées
+> à `VALIDEE` ; les autres restent `BROUILLON`. N'utilisez que des profils fictifs.
 
 ## Démarrer
 
@@ -35,6 +35,8 @@ python -m app.bot
 | `app/donnees/schema_base.json` | A | format du fichier de base (JSON Schema ; autocomplétion dans VS Code) |
 | `app/donnees/base.json` | A | base médicamenteuse (substances, produits, règles) |
 | `app/validation.py` | A | contrôle du format et des références (`python -m app.validation`) |
+| `app/donnees/extraction_thesaurus.json` | A | extraction brute du Thésaurus (format du lot A), source de la conversion ci-dessous |
+| `outils/convertir_extraction.py` | A | ajoute l'extraction à `base.json` au format v2 ; règles inutilisables listées dans [docs/base_a_completer.md](docs/base_a_completer.md) |
 | `outils/back_office.html` | A | **formulaire** pour remplir `base.json` (ouvrir dans Chrome ou Edge, sans serveur) : ajouter substances, produits, règles, valider une règle |
 | `app/base.py` | A | lecture de la base, règles validées uniquement |
 | `app/chrono.py` | F | mesure du temps de réponse (SC-9) : `python -m app.chrono` |
@@ -67,6 +69,24 @@ Les lots B à E sont développés et intégrés : `pytest` doit passer sans aucu
 | C | `moteur.py` | `test_moteur.py` |
 | D | `llm.py`, `conformite.py` | `test_conformite_et_service.py` |
 | E | `bot.py`, `profils.py` | `test_profils.py`, `test_allergies.py` |
+
+## Ajouter des pages du Thésaurus (lot A)
+
+`base.json` ne contient qu'**un seul** objet JSON, au format v2 décrit ci-dessous. Une extraction
+dans un autre format ne se colle jamais dans `base.json` : elle se convertit.
+
+```bash
+# 1. mettre l'extraction (nouvelles pages comprises) dans app/donnees/extraction_thesaurus.json
+python outils/convertir_extraction.py app/donnees/extraction_thesaurus.json
+python -m app.validation        # « conforme »
+pytest -q
+```
+
+Le script garde tout le contenu actuel (règles validées comprises), n'ajoute jamais deux fois
+la même règle, et liste dans `docs/base_a_completer.md` les règles qu'il ne peut pas ajouter : le plus
+souvent une classe (« classe:x ») dont on ne connaît aucune substance. Pour les ajouter, il faut donner
+à chaque substance de la classe cette classe dans « classes », puis relancer le script.
+Toute nouvelle règle est `BROUILLON` : relecture et validation avec `outils/back_office.html`.
 
 ## Format de la base (v2, adapté au Thésaurus ANSM)
 

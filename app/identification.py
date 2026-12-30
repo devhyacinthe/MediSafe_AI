@@ -102,9 +102,14 @@ def _chercher(requete, base):
         for nom in noms:
             if not nom:
                 continue
-            if requete in nom or (len(nom) >= 4 and nom in requete):
-                score = 1.0
+            if requete == nom:                       # nom exact : toujours en premier
+                score = 2.0
                 break
+            if requete in nom or (len(nom) >= 4 and nom in requete):
+                # « doli » -> doliprane (début d'un mot) passe avant « fer » -> déférasirox
+                debut = any(m.startswith(requete) for m in nom.split()) or nom in requete
+                score = max(score, 1.0 if debut else SEUIL_SIMILARITE)
+                continue
 
             score = max(score, SequenceMatcher(None, requete, nom).ratio())
             if len(requete) >= 4:
