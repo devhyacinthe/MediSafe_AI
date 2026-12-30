@@ -1,7 +1,8 @@
-"""Scénarios de démonstration (docs/scenario_demonstration.md), testés de bout en bout.
+"""Scénarios d'acceptation du dossier de conception (tableau 6.1), testés de bout en bout.
 
 Chaque test enchaîne les vrais modules de plusieurs lots, sur le jeu figé
-tests/donnees_test.json. Tous les lots sont intégrés : chaque scénario doit passer.
+tests/donnees_test.json. Le scénario de la soutenance, joué sur la vraie base, est dans
+tests/test_demo.py (docs/scenario_demonstration.md).
 
 Ce qui n'est pas automatisable (vraie photo, Telegram sur téléphone, SC-9 réel) se vérifie
 à la main avec la feuille de résultats du scénario.

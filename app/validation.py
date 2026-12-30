@@ -137,7 +137,15 @@ def valider(d):
 
 def main(chemin=None):
     chemin = Path(chemin or Path(__file__).parent / "donnees" / "base.json")
-    erreurs = valider(json.loads(chemin.read_text(encoding="utf-8")))
+    try:
+        contenu = json.loads(chemin.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        print(f"ERREUR {chemin} n'est pas un JSON valide (ligne {e.lineno}, colonne {e.colno}) : {e.msg}.")
+        if e.msg == "Extra data":
+            print("       Le fichier contient plusieurs objets JSON à la suite : n'en garder qu'un. "
+                  "Une extraction du Thésaurus s'ajoute avec outils/convertir_extraction.py.")
+        return 1
+    erreurs = valider(contenu)
     for e in erreurs:
         print("ERREUR", e)
     print(f"{chemin} : {'conforme' if not erreurs else f'{len(erreurs)} erreur(s)'}")
