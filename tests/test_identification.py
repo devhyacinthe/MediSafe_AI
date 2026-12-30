@@ -167,3 +167,12 @@ def test_modele_choisi_dans_env(monkeypatch, base):
     monkeypatch.setattr("app.identification.Groq", FauxGroq)
     identifier("ibuprofene", base)
     assert vus == ["autre-modele"]
+
+
+def test_nom_exact_avant_nom_qui_le_contient(monkeypatch):
+    """Régression : « fer » doit proposer Fer avant Déférasirox, Défériprone, Déféroxamine."""
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    noms = ["Déférasirox", "Défériprone", "Déféroxamine", "Fer", "Ferrostrane"]
+    base = SimpleNamespace(produits={
+        f"P{i}": {"id": f"P{i}", "nom": n, "synonymes": [], "substances": []} for i, n in enumerate(noms)})
+    assert [p["nom"] for p in identifier("fer", base)] == ["Fer", "Ferrostrane", "Déférasirox"]
